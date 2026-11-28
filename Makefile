@@ -51,10 +51,11 @@ endef
 test:
 	$(GRADLEW) detekt test --rerun
 
-# Smoke tests against the app of a clean test stand at http://localhost:8080 and its UI at http://localhost:8086
+# Smoke tests against the app of a clean test stand at http://localhost:8080 (tests:smoke) and its UI at
+# http://localhost:8086 (the package `smoke` of the frontend tests, run in Node)
 test-smoke:
 	$(START_TEST_STAND)
-	$(GRADLEW) :tests:smoke:smokeTest
+	$(GRADLEW) :tests:smoke:smokeTest :frontend:smokeTest
 
 # End-to-end tests through the Kafka (localhost:9092) and Postgres (localhost:5432) of a clean test stand
 test-e2e:

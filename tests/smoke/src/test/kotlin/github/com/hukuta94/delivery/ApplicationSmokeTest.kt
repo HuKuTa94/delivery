@@ -1,9 +1,7 @@
 package github.com.hukuta94.delivery
 
-import io.kotest.assertions.assertSoftly
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.string.shouldContain
 import kotlinx.coroutines.future.await
 import java.net.URI
 import java.net.http.HttpClient
@@ -12,7 +10,6 @@ import java.net.http.HttpResponse
 import java.time.Duration
 
 private val baseUrl: String = System.getProperty("delivery.base-url")
-private val uiUrl: String = System.getProperty("delivery.ui-url")
 private val requestTimeout: Duration = Duration.ofSeconds(5)
 private val client: HttpClient = HttpClient.newHttpClient()
 
@@ -75,57 +72,9 @@ class ApplicationSmokeTest : StringSpec({
         // Then
         response.statusCode() shouldBe 200
     }
-
-    "running UI serves the page of the field" {
-        // Given
-        val request = get(
-            path = "/",
-            base = uiUrl,
-        )
-
-        // When
-        val response = send(request)
-
-        // Then
-        assertSoftly {
-            response.statusCode() shouldBe 200
-            response.body() shouldContain "frontend.js"
-        }
-    }
-
-    "running UI passes the requests of the API to the application" {
-        // Given
-        val request = get(
-            path = "/api/v1/field/",
-            base = uiUrl,
-        )
-
-        // When
-        val response = send(request)
-
-        // Then
-        response.statusCode() shouldBe 200
-    }
-
-    "running UI passes the order its button creates to the application" {
-        // Given
-        val request = postWithoutBody(
-            path = "/api/v1/orders/",
-            base = uiUrl,
-        )
-
-        // When
-        val response = send(request)
-
-        // Then
-        response.statusCode() shouldBe 202
-    }
 })
 
-private fun get(
-    path: String,
-    base: String = baseUrl,
-): HttpRequest = request(path, base)
+private fun get(path: String): HttpRequest = request(path)
     .GET()
     .build()
 
@@ -137,18 +86,8 @@ private fun post(
     .POST(HttpRequest.BodyPublishers.ofString(json))
     .build()
 
-private fun postWithoutBody(
-    path: String,
-    base: String,
-): HttpRequest = request(path, base)
-    .POST(HttpRequest.BodyPublishers.noBody())
-    .build()
-
-private fun request(
-    path: String,
-    base: String = baseUrl,
-): HttpRequest.Builder = HttpRequest
-    .newBuilder(URI.create("$base$path"))
+private fun request(path: String): HttpRequest.Builder = HttpRequest
+    .newBuilder(URI.create("$baseUrl$path"))
     .timeout(requestTimeout)
 
 /**

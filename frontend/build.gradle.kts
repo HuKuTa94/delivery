@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackConfig
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootExtension
@@ -36,7 +37,24 @@ kotlin {
                 enabled = false
             }
         }
-        nodejs()
+        nodejs {
+            // Smoke tests of the running UI, the package `smoke` of the tests: a test run of their own,
+            // jsNodeSmokeTest, which only `smokeTest` runs, as it is not a part of `check`
+            testRuns.create("smoke") {
+                executionTask.configure {
+                    filter.includeTestsMatching("*.smoke.*")
+                    environment(
+                        "DELIVERY_UI_URL",
+                        providers.gradleProperty("uiUrl").getOrElse("http://localhost:8086"),
+                    )
+                    useMocha {
+                        timeout = "5s"
+                    }
+                    // The UI under test changes outside of this build, so a previous result never applies
+                    outputs.upToDateWhen { false }
+                }
+            }
+        }
         binaries.executable()
     }
 
@@ -61,14 +79,22 @@ tasks {
     // `test` leaves them out of `check`
     val test = register("test") {
         group = "verification"
-        description = "Runs the tests of the UI in Node."
+        description = "Runs the unit tests of the UI in Node."
         dependsOn("jsNodeTest")
     }
 
     val testExcluded = test.name in gradle.startParameter.excludedTaskNames
-    named("jsNodeTest") {
+    named<KotlinJsTest>("jsNodeTest") {
         onlyIf("`test` is not excluded") { !testExcluded }
+        // The smoke tests need a running UI, so they are left out of `test` and run with `smokeTest`
+        filter.excludeTestsMatching("*.smoke.*")
         // --rerun of `test` doesn't reach the tasks `test` depends on, so the tests run again on every call
         outputs.upToDateWhen { false }
+    }
+
+    register("smokeTest") {
+        group = "verification"
+        description = "Runs smoke tests against a running UI in Node (-PuiUrl=..., default http://localhost:8086)"
+        dependsOn("jsNodeSmokeTest")
     }
 }

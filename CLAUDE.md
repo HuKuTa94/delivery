@@ -27,7 +27,7 @@ Never edit `**/build/` or `**/out/` (generated protobuf/gRPC and compiled classe
 ```bash
 make test          # ./gradlew detekt test --rerun: Detekt first, then unit tests and *IT (always reruns tests;
                    # needs Docker for *IT)
-make test-smoke    # tests:smoke against the app of a clean test stand on :8080 and its UI on :8086
+make test-smoke    # tests:smoke against the app of a clean test stand on :8080, frontend:smokeTest against its UI on :8086
 make test-e2e      # tests:e2e through the Kafka :9092 and Postgres :5432 of a clean test stand
 make test-load     # tests:load: the Gatling simulations listed in the Makefile through :8080 and Kafka :9092, each on
                    # a clean test stand of its own, reading the inbox from its Postgres :5432; fails on a broken SLO;

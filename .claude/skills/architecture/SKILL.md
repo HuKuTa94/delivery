@@ -30,7 +30,8 @@ service/             Everything that ships in delivery.jar
   bootstrap/         Composition root: Spring Boot app (DeliveryApplication), wires everything with explicit @Bean configs
 tests/               Suites that check the service as a whole
   architecture/      ArchUnit tests enforcing layer dependencies and naming
-  smoke/             Smoke tests of the running application (`smokeTest`, not part of `test`)
+  smoke/             Smoke tests of the running application's HTTP API (`smokeTest`, not part of `test`); the UI's are
+                     in frontend/
   e2e/               End-to-end tests of business flows through the running application's Kafka and Postgres
                      (`e2eTest`, not part of `test`); compiles the Kafka .proto contracts itself, no service modules
   load/              Gatling load tests of the running application's HTTP API and basket.confirmed consumer:
@@ -39,7 +40,9 @@ tests/               Suites that check the service as a whole
 frontend/            Browser page of the field with all couriers and active orders: Kotlin/JS (`kotlin-multiplatform`,
                      `js` target, no `common-setup`), a client of the HTTP API outside the hexagon and outside
                      delivery.jar, deployed on its own. Polls the API, draws on a canvas, creates orders with its
-                     "Create Order" button (`POST /api/v1/orders/`); tests run in Node as `test`; `build` makes the
+                     "Create Order" button (`POST /api/v1/orders/`); unit tests run in Node as `test`, smoke tests
+                     of the running UI (package `smoke`, nginx serves the page and passes /api/ to the app) as
+                     `smokeTest` (jsNodeSmokeTest, `-PuiUrl`), not part of `test`; `build` makes the
                      page (index.html + frontend.js) in frontend/build/dist/js/productionExecutable
                      (`jsBrowserDistribution`). Base package `github.com.hukuta94.delivery.frontend`: `api` (HTTP,
                      JSON → model), `model` (the field in cells), `motion` (couriers moving between polls, the frames
