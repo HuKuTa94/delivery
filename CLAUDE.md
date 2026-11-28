@@ -27,11 +27,11 @@ Never edit `**/build/` or `**/out/` (generated protobuf/gRPC and compiled classe
 ```bash
 make test          # ./gradlew detekt test --rerun: Detekt first, then unit tests and *IT (always reruns tests;
                    # needs Docker for *IT)
-make test-smoke    # tests:smoke against the app of a clean test stand on :8080, frontend:smokeTest against its UI on :8086
-make test-e2e      # tests:e2e through the Kafka :9092 and Postgres :5432 of a clean test stand
-make test-load     # tests:load: the Gatling simulations listed in the Makefile through :8080 and Kafka :9092, each on
+make test-smoke    # backend:tests:smoke against the app of a clean test stand on :8080, frontend:smokeTest against its UI on :8086
+make test-e2e      # backend:tests:e2e through the Kafka :9092 and Postgres :5432 of a clean test stand
+make test-load     # backend:tests:load: the Gatling simulations listed in the Makefile through :8080 and Kafka :9092, each on
                    # a clean test stand of its own, reading the inbox from its Postgres :5432; fails on a broken SLO;
-                   # HTML reports in tests/load/build/reports/gatling
+                   # HTML reports in backend/tests/load/build/reports/gatling
 make test-smoke test-e2e test-load   # the suites in a row, each on a clean test stand; stops at the first failure
 make compile       # compileKotlin compileTestKotlin
 make run           # dev stand: build, remove the test stand, docker compose up --wait (returns once the app is healthy);
@@ -42,8 +42,8 @@ make clean-docker-data   # down -v for both stands: removes containers AND the P
 ./gradlew detekt build bootJar -x test   # Detekt, then the build without tests, as `run` and the suites do
 ./gradlew detekt   # static analysis only
 ./gradlew :backend:core:domain:test   # single module
-./gradlew :tests:architecture:test
-./gradlew :tests:load:gatlingRun --simulation <FQCN> -PordersPerSecond=50 -PdurationSeconds=300   # one simulation, other load
+./gradlew :backend:tests:architecture:test
+./gradlew :backend:tests:load:gatlingRun --simulation <FQCN> -PordersPerSecond=50 -PdurationSeconds=300   # one simulation, other load
 ./gradlew :frontend:jsBrowserDistribution    # the UI page: frontend/build/dist/js/productionExecutable (index.html + frontend.js)
 ./gradlew :frontend:jsBrowserDevelopmentRun  # the UI on http://localhost:8087 with live reload, /api/ proxied to the app on :8080
 ```

@@ -21,9 +21,9 @@ endif
 
 # --- Stands ---
 # Both stands run docker-compose.yaml with the same delivery-app image and publish the same host ports, so only one
-# runs at a time. The dev stand (`make run`) keeps its data. The suites of tests/ run on the test stand: a compose
-# project of its own (containers, network and volumes delivery-test_*), started from scratch by every suite and left
-# up afterwards, so its data can be inspected
+# runs at a time. The dev stand (`make run`) keeps its data. The suites of backend/tests/ run on the test stand: a
+# compose project of its own (containers, network and volumes delivery-test_*), started from scratch by every suite
+# and left up afterwards, so its data can be inspected
 TEST_STAND := $(COMPOSE_CMD) -p delivery-test
 # Detekt first: Gradle runs the tasks in command-line order, so a finding fails the build before anything is compiled.
 # `build` also makes the page of the UI image (frontend:jsBrowserDistribution)
@@ -51,26 +51,26 @@ endef
 test:
 	$(GRADLEW) detekt test --rerun
 
-# Smoke tests against the app of a clean test stand at http://localhost:8080 (tests:smoke) and its UI at
+# Smoke tests against the app of a clean test stand at http://localhost:8080 (backend:tests:smoke) and its UI at
 # http://localhost:8086 (the package `smoke` of the frontend tests, run in Node)
 test-smoke:
 	$(START_TEST_STAND)
-	$(GRADLEW) :tests:smoke:smokeTest :frontend:smokeTest
+	$(GRADLEW) :backend:tests:smoke:smokeTest :frontend:smokeTest
 
 # End-to-end tests through the Kafka (localhost:9092) and Postgres (localhost:5432) of a clean test stand
 test-e2e:
 	$(START_TEST_STAND)
-	$(GRADLEW) :tests:e2e:e2eTest
+	$(GRADLEW) :backend:tests:e2e:e2eTest
 
 # Gatling load tests through http://localhost:8080 and the Kafka at localhost:9092 of a clean test stand, reading the
 # inbox from its Postgres at localhost:5432. Each simulation runs on a stand of its own, so what one leaves (thousands
 # of orders) doesn't load the next one; a new simulation needs a line here. Fails when a simulation breaks its SLO;
-# HTML reports: tests/load/build/reports/gatling
+# HTML reports: backend/tests/load/build/reports/gatling
 test-load:
 	$(START_TEST_STAND)
-	$(GRADLEW) :tests:load:gatlingRun --simulation github.com.hukuta94.delivery.load.CreateOrderSimulation
+	$(GRADLEW) :backend:tests:load:gatlingRun --simulation github.com.hukuta94.delivery.load.CreateOrderSimulation
 	$(RESET_TEST_STAND)
-	$(GRADLEW) :tests:load:gatlingRun --simulation github.com.hukuta94.delivery.load.BasketConfirmedConsumerSimulation
+	$(GRADLEW) :backend:tests:load:gatlingRun --simulation github.com.hukuta94.delivery.load.BasketConfirmedConsumerSimulation
 
 # Builds and starts the dev stand, removing the test stand that holds the same ports.
 # Returns once every service is healthy (the app: /actuator/health is UP), so tests can start right after it

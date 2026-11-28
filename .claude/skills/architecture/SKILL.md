@@ -11,7 +11,7 @@ Base package: `github.com.hukuta94.delivery`.
 ## Module layout
 
 ```
-backend/             Everything that ships in delivery.jar
+backend/             The service: everything that ships in delivery.jar, besides tests/
   core/
     domain/          Pure domain: aggregates, value objects, domain events, business rules. NO frameworks.
     application/     Use cases, ports (output interfaces), queries (CQRS read side), event handlers, inbox/outbox relay
@@ -28,13 +28,13 @@ backend/             Everything that ships in delivery.jar
     persistence/in-memory/   In-memory repositories
     persistence/migrations/  Liquibase changelog (db/changelog/db.changelog-master.xml)
   bootstrap/         Composition root: Spring Boot app (DeliveryApplication), wires everything with explicit @Bean configs
-tests/               Suites that check the service as a whole
-  architecture/      ArchUnit tests enforcing layer dependencies and naming
-  smoke/             Smoke tests of the running application's HTTP API (`smokeTest`, not part of `test`); the UI's are
+  tests/             Suites that check the service as a whole, not part of delivery.jar
+    architecture/    ArchUnit tests enforcing layer dependencies and naming
+    smoke/           Smoke tests of the running application's HTTP API (`smokeTest`, not part of `test`); the UI's are
                      in frontend/
-  e2e/               End-to-end tests of business flows through the running application's Kafka and Postgres
+    e2e/             End-to-end tests of business flows through the running application's Kafka and Postgres
                      (`e2eTest`, not part of `test`); compiles the Kafka .proto contracts itself, no service modules
-  load/              Gatling load tests of the running application's HTTP API and basket.confirmed consumer:
+    load/            Gatling load tests of the running application's HTTP API and basket.confirmed consumer:
                      simulations in src/gatling/kotlin (`gatlingRun`, not part of `test`), SLOs as Gatling assertions,
                      the inbox read from its Postgres; no service modules
 frontend/            Browser page of the field with all couriers and active orders: Kotlin/JS (`kotlin-multiplatform`,
@@ -51,13 +51,13 @@ frontend/            Browser page of the field with all couriers and active orde
 build-logic/         Convention plugins: `common-setup`, `protobuf-dependencies`
 ```
 
-`backend/` and `tests/` are grouping folders, not layers: Gradle paths include them (`:backend:core:domain`,
-`:tests:architecture`), Kotlin packages don't (`github.com.hukuta94.delivery.core.domain`).
+`backend/` and `backend/tests/` are grouping folders, not layers: Gradle paths include them (`:backend:core:domain`,
+`:backend:tests:architecture`), Kotlin packages don't (`github.com.hukuta94.delivery.core.domain`).
 
 New modules must be registered in `settings.gradle.kts` and normally apply `id("common-setup")`
 (Kotlin JVM, Detekt, `java-test-fixtures`, common Arrow/Kotest deps).
 
-## Layer rules (enforced by `tests/architecture`)
+## Layer rules (enforced by `backend/tests/architecture`)
 
 Breaking these fails the build. Check `ArchitecturePackages.kt` / `*PackageTest.kt` before adding dependencies.
 

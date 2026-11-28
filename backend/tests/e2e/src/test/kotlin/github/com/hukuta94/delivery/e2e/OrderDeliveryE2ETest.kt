@@ -73,4 +73,4 @@ class OrderDeliveryE2ETest : StringSpec({
 })
 
 private fun systemProperty(name: String): String = System.getProperty(name)
-    ?: error("System property $name is not set: run the tests with `./gradlew :tests:e2e:e2eTest`")
+    ?: error("System property $name is not set: run the tests with `./gradlew :backend:tests:e2e:e2eTest`")

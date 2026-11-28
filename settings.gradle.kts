@@ -31,16 +31,16 @@ include("backend:bootstrap")
 // Tests: suites that check the service as a whole
 
 // Architecture tests of dependencies between modules of whole application
-include("tests:architecture")
+include("backend:tests:architecture")
 
 // Smoke tests of the running application
-include("tests:smoke")
+include("backend:tests:smoke")
 
 // End-to-end tests of business flows through the running application
-include("tests:e2e")
+include("backend:tests:e2e")
 
 // Load tests (Gatling) of the running application
-include("tests:load")
+include("backend:tests:load")
 
 // Frontend: the page of the field with couriers and orders
 include("frontend")
