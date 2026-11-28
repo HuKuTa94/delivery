@@ -27,4 +27,8 @@ dependencies {
     testFixturesApi(libs.postgresql)
     testFixturesApi(libs.liquibase.core)
     testFixturesApi(project(":service:infrastructure:persistence:migrations"))
+
+    // Kotest test factories shared by the specs of all ORM modules
+    testFixturesImplementation(libs.kotest.framework.engine)
+    testFixturesImplementation(libs.kotest.assertions.core.jvm)
 }
