@@ -1,6 +1,7 @@
 package github.com.hukuta94.delivery.infrastructure.orm.spring.query.courier
 
 import github.com.hukuta94.delivery.core.application.query.common.LocationResponse
+import github.com.hukuta94.delivery.core.domain.aggregate.courier.CourierStatus
 import github.com.hukuta94.delivery.core.domain.aggregate.courier.Transport
 import github.com.hukuta94.delivery.core.domain.aggregate.courier.busyCourier
 import github.com.hukuta94.delivery.core.domain.aggregate.courier.freeCourier
@@ -37,6 +38,7 @@ internal class GetBusyCouriersQueryImplIT : SpringJpaIntegrationSpec() {
                 mapped.name shouldBe busy.name.value
                 mapped.location shouldBe LocationResponse(4, 5)
                 mapped.transportId shouldBe Transport.CAR.id
+                mapped.status shouldBe CourierStatus.BUSY.name
             }
         }
     }

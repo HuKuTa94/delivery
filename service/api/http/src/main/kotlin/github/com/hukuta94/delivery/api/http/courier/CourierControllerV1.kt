@@ -1,6 +1,7 @@
 package github.com.hukuta94.delivery.api.http.courier
 
 import arrow.core.NonEmptyList
+import github.com.hukuta94.delivery.core.application.query.courier.GetAllCouriersQuery
 import github.com.hukuta94.delivery.core.application.query.courier.GetBusyCouriersQuery
 import github.com.hukuta94.delivery.core.application.query.courier.CourierResponse
 import github.com.hukuta94.delivery.core.application.usecase.courier.RegisterCourierUseCase
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/v1")
 class CourierControllerV1(
     private val getBusyCouriersQuery: GetBusyCouriersQuery,
+    private val getAllCouriersQuery: GetAllCouriersQuery,
     private val registerCourierUseCase: RegisterCourierUseCase,
 ) {
 
@@ -25,6 +27,10 @@ class CourierControllerV1(
         val response = getBusyCouriersQuery.execute()
         return ResponseEntity.ok(response.couriers)
     }
+
+    @GetMapping("couriers/all/")
+    fun getAllCouriers(): ResponseEntity<List<CourierResponse>> =
+        ResponseEntity.ok(getAllCouriersQuery.execute().couriers)
 
     /**
      * @return `201` with the id of the registered courier; `400` with a problem detail that has an entry

@@ -19,7 +19,17 @@ data class Location private constructor(
 
     companion object {
 
-        private val VALID_COORDINATE_RANGE = 1..10
+        /**
+         * The smallest valid coordinate, on either axis.
+         */
+        const val MIN_COORDINATE = 1
+
+        /**
+         * The largest valid coordinate, on either axis.
+         */
+        const val MAX_COORDINATE = 10
+
+        private val VALID_COORDINATE_RANGE = MIN_COORDINATE..MAX_COORDINATE
 
         fun of(x: Int, y: Int) = either {
             if (x !in VALID_COORDINATE_RANGE || y !in VALID_COORDINATE_RANGE) {

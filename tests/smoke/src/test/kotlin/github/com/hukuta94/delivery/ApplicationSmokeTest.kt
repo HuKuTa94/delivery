@@ -26,6 +26,17 @@ class ApplicationSmokeTest : StringSpec({
         response.statusCode() shouldBe 200
     }
 
+    "running application lists all couriers" {
+        // Given
+        val request = get("/api/v1/couriers/all/")
+
+        // When
+        val response = send(request)
+
+        // Then
+        response.statusCode() shouldBe 200
+    }
+
     "running application registers a courier" {
         // Given
         val request = post(
@@ -43,6 +54,17 @@ class ApplicationSmokeTest : StringSpec({
     "running application lists active orders" {
         // Given
         val request = get("/api/v1/orders/active/")
+
+        // When
+        val response = send(request)
+
+        // Then
+        response.statusCode() shouldBe 200
+    }
+
+    "running application shows the field" {
+        // Given
+        val request = get("/api/v1/field/")
 
         // When
         val response = send(request)

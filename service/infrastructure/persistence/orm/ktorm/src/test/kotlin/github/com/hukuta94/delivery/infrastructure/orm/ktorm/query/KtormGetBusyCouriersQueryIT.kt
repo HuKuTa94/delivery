@@ -1,6 +1,7 @@
 package github.com.hukuta94.delivery.infrastructure.orm.ktorm.query
 
 import github.com.hukuta94.delivery.core.application.query.common.LocationResponse
+import github.com.hukuta94.delivery.core.domain.aggregate.courier.CourierStatus
 import github.com.hukuta94.delivery.core.domain.aggregate.courier.Transport
 import github.com.hukuta94.delivery.core.domain.aggregate.courier.busyCourier
 import github.com.hukuta94.delivery.core.domain.common.location
@@ -24,6 +25,7 @@ internal class KtormGetBusyCouriersQueryIT : KtormIntegrationSpec() {
             mapped.name shouldBe busy.name.value
             mapped.location shouldBe LocationResponse(4, 5)
             mapped.transportId shouldBe Transport.CAR.id
+            mapped.status shouldBe CourierStatus.BUSY.name
         }
     }
 }

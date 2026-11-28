@@ -17,6 +17,7 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc
 @Import(
     OrderRestConfiguration::class,
     CourierRestConfiguration::class,
+    FieldRestConfiguration::class,
 )
 open class RestControllerConfiguration {
     @Bean

@@ -6,7 +6,9 @@ import github.com.hukuta94.delivery.core.application.port.GetLocationPort
 import github.com.hukuta94.delivery.core.application.port.repository.UnitOfWorkPort
 import github.com.hukuta94.delivery.core.application.port.repository.domain.CourierRepositoryPort
 import github.com.hukuta94.delivery.core.application.port.repository.domain.OrderRepositoryPort
+import github.com.hukuta94.delivery.core.application.query.courier.GetAllCouriersQuery
 import github.com.hukuta94.delivery.core.application.query.courier.GetBusyCouriersQuery
+import github.com.hukuta94.delivery.core.application.query.field.GetFieldQuery
 import github.com.hukuta94.delivery.core.application.query.order.GetNotCompletedOrdersQuery
 import github.com.hukuta94.delivery.infrastructure.orm.commons.integration.PostgresTestContainer
 import io.kotest.assertions.assertSoftly
@@ -65,10 +67,14 @@ internal class ApplicationContextIT : StringSpec({
 
             // Courier
             getBeanNamesForType(GetBusyCouriersQuery::class.java).size shouldBe 1
+            getBeanNamesForType(GetAllCouriersQuery::class.java).size shouldBe 1
             getBeanNamesForType(CourierRepositoryPort::class.java).size shouldBe 1
 
             // Geo
             getBeanNamesForType(GetLocationPort::class.java).size shouldBe 1
+
+            // Field
+            getBeanNamesForType(GetFieldQuery::class.java).size shouldBe 1
         }
     }
 

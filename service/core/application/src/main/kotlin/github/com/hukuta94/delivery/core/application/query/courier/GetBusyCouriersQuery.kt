@@ -12,9 +12,13 @@ data class GetCouriersResponse(
     val couriers: List<CourierResponse>,
 )
 
+/**
+ * The [status] of the courier is `FREE` or `BUSY`.
+ */
 data class CourierResponse(
     val id: UUID,
     val name: String,
     val location: LocationResponse,
     val transportId: Int,
+    val status: String,
 )

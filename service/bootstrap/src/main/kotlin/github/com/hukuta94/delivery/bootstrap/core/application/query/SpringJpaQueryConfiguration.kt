@@ -1,8 +1,10 @@
 package github.com.hukuta94.delivery.bootstrap.core.application.query
 
+import github.com.hukuta94.delivery.core.application.query.courier.GetAllCouriersQuery
 import github.com.hukuta94.delivery.core.application.query.courier.GetBusyCouriersQuery
 import github.com.hukuta94.delivery.core.application.query.order.GetNotCompletedOrdersQuery
 import github.com.hukuta94.delivery.infrastructure.orm.spring.model.converter.LocationConverter
+import github.com.hukuta94.delivery.infrastructure.orm.spring.query.courier.GetAllCouriersQueryImpl
 import github.com.hukuta94.delivery.infrastructure.orm.spring.query.courier.GetBusyCouriersQueryImpl
 import github.com.hukuta94.delivery.infrastructure.orm.spring.query.order.GetNotCompletedOrdersQueryImpl
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -27,6 +29,15 @@ open class SpringJpaQueryConfiguration {
         jdbcTemplate: NamedParameterJdbcTemplate,
         locationConverter: LocationConverter,
     ): GetBusyCouriersQuery = GetBusyCouriersQueryImpl(
+        jdbcTemplate = jdbcTemplate,
+        locationConverter = locationConverter,
+    )
+
+    @Bean
+    open fun getAllCouriersQuery(
+        jdbcTemplate: NamedParameterJdbcTemplate,
+        locationConverter: LocationConverter,
+    ): GetAllCouriersQuery = GetAllCouriersQueryImpl(
         jdbcTemplate = jdbcTemplate,
         locationConverter = locationConverter,
     )

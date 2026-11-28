@@ -7,11 +7,13 @@ import github.com.hukuta94.delivery.core.application.event.EventSerializer
 import github.com.hukuta94.delivery.core.application.port.repository.UnitOfWorkPort
 import github.com.hukuta94.delivery.core.application.port.repository.domain.CourierRepositoryPort
 import github.com.hukuta94.delivery.core.application.port.repository.domain.OrderRepositoryPort
+import github.com.hukuta94.delivery.core.application.query.courier.GetAllCouriersQuery
 import github.com.hukuta94.delivery.core.application.query.courier.GetBusyCouriersQuery
 import github.com.hukuta94.delivery.core.application.query.order.GetNotCompletedOrdersQuery
 import github.com.hukuta94.delivery.infrastructure.orm.commons.InboxEventMessageRelayJob
 import github.com.hukuta94.delivery.infrastructure.orm.commons.OutboxEventMessageRelayJob
 import github.com.hukuta94.delivery.infrastructure.orm.ktorm.KtormUnitOfWork
+import github.com.hukuta94.delivery.infrastructure.orm.ktorm.query.KtormGetAllCouriersQuery
 import github.com.hukuta94.delivery.infrastructure.orm.ktorm.query.KtormGetBusyCouriersQuery
 import github.com.hukuta94.delivery.infrastructure.orm.ktorm.query.KtormGetNotCompletedOrdersQuery
 import github.com.hukuta94.delivery.infrastructure.orm.ktorm.repository.domain.KtormCourierRepository
@@ -113,6 +115,9 @@ open class KtormOrmConfiguration {
     ): GetBusyCouriersQuery = KtormGetBusyCouriersQuery(
         database = database,
     )
+
+    @Bean
+    open fun ktormGetAllCouriersQuery(database: Database): GetAllCouriersQuery = KtormGetAllCouriersQuery(database)
 
     @Bean
     open fun ktormGetNotCompletedOrdersQuery(
