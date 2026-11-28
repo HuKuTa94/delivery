@@ -133,8 +133,8 @@ services:
       timeout: 2s
       retries: 60
 
-  # The UI, http://localhost:8086: nginx serves the page of ui/ and proxies /api/ to the app, so the page and the API
-  # share one origin and the page needs no CORS (docker/ui). One image for every stand, as for the app
+  # The UI, http://localhost:8086: nginx serves the page of frontend/ and proxies /api/ to the app, so the page and
+  # the API share one origin and the page needs no CORS (docker/ui). One image for every stand, as for the app
   ui:
     image: delivery-ui:latest
     build:

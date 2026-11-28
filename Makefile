@@ -26,7 +26,7 @@ endif
 # up afterwards, so its data can be inspected
 TEST_STAND := $(COMPOSE_CMD) -p delivery-test
 # Detekt first: Gradle runs the tasks in command-line order, so a finding fails the build before anything is compiled.
-# `build` also makes the page of the UI image (ui:jsBrowserDistribution)
+# `build` also makes the page of the UI image (frontend:jsBrowserDistribution)
 BUILD_JAR := $(GRADLEW) detekt build bootJar -x test
 
 # Removes what an earlier run left in the test stand and starts it again, waiting until every service is healthy

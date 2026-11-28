@@ -89,7 +89,7 @@ class ApplicationSmokeTest : StringSpec({
         // Then
         assertSoftly {
             response.statusCode() shouldBe 200
-            response.body() shouldContain "ui.js"
+            response.body() shouldContain "frontend.js"
         }
     }
 

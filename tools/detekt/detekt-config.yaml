@@ -9,11 +9,11 @@ style:
     active: true
   ClassOrdering:
     active: true
-  # The model and the motion of the UI page don't know the browser: the HTTP API is for ui/api, the drawing for
-  # ui/canvas and the wiring for the root package of ui
+  # The model and the motion of the UI page don't know the browser: the HTTP API is for frontend/api, the drawing
+  # for frontend/canvas and the wiring for the root package of frontend
   ForbiddenImport:
     active: true
-    includes: ['**/delivery/ui/model/**', '**/delivery/ui/motion/**']
+    includes: ['**/delivery/frontend/model/**', '**/delivery/frontend/motion/**']
     forbiddenImports:
       - value: 'kotlinx.browser.*'
         reason: 'The model and the motion of the UI page are free of the browser.'

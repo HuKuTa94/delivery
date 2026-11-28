@@ -36,11 +36,12 @@ tests/               Suites that check the service as a whole
   load/              Gatling load tests of the running application's HTTP API and basket.confirmed consumer:
                      simulations in src/gatling/kotlin (`gatlingRun`, not part of `test`), SLOs as Gatling assertions,
                      the inbox read from its Postgres; no service modules
-ui/                  Browser page of the field with all couriers and active orders: Kotlin/JS (`kotlin-multiplatform`,
+frontend/            Browser page of the field with all couriers and active orders: Kotlin/JS (`kotlin-multiplatform`,
                      `js` target, no `common-setup`), a client of the HTTP API outside the hexagon and outside
                      delivery.jar, deployed on its own. Polls the API, draws on a canvas, creates orders with its
                      "Create Order" button (`POST /api/v1/orders/`); tests run in Node as `test`; `build` makes the
-                     page in ui/build/dist/js/productionExecutable (`jsBrowserDistribution`). Packages: `api` (HTTP,
+                     page (index.html + frontend.js) in frontend/build/dist/js/productionExecutable
+                     (`jsBrowserDistribution`). Base package `github.com.hukuta94.delivery.frontend`: `api` (HTTP,
                      JSON → model), `model` (the field in cells), `motion` (couriers moving between polls, the frames
                      to draw), `canvas` (drawing), wired by `Main`/`Poller`; `model` and `motion` import no browser
                      API (Detekt `ForbiddenImport`)
@@ -121,7 +122,7 @@ Proto contracts: `service/api/kafka/src/main/proto`, `service/infrastructure/grp
 - `docker-compose.yaml` serves two stands with the same `delivery-app` image and host ports, one at a time: dev
   (`make run`, project `delivery`, data kept) and test (project `delivery-test`, removed and started from scratch by
   `make test-smoke` / `test-e2e` / `test-load`). A service added to the file runs in both.
-- The `ui` service (`docker/ui`): nginx on http://localhost:8086 serves the page of `ui/` and proxies `/api/` to the
+- The `ui` service (`docker/ui`): nginx on http://localhost:8086 serves the page of `frontend/` and proxies `/api/` to the
   app, so the page and the API share one origin and the app needs no CORS for it. Its image `delivery-ui` is built
   apart from the app's, from the page that `build` makes.
 - Hardcoded values belong in config properties (see `RelayProperties`, `CorsProperties`).

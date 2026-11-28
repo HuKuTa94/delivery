@@ -44,8 +44,8 @@ make clean-docker-data   # down -v for both stands: removes containers AND the P
 ./gradlew :service:core:domain:test   # single module
 ./gradlew :tests:architecture:test
 ./gradlew :tests:load:gatlingRun --simulation <FQCN> -PordersPerSecond=50 -PdurationSeconds=300   # one simulation, other load
-./gradlew :ui:jsBrowserDistribution    # the UI page: ui/build/dist/js/productionExecutable (index.html + ui.js)
-./gradlew :ui:jsBrowserDevelopmentRun  # the UI on http://localhost:8087 with live reload, /api/ proxied to the app on :8080
+./gradlew :frontend:jsBrowserDistribution    # the UI page: frontend/build/dist/js/productionExecutable (index.html + frontend.js)
+./gradlew :frontend:jsBrowserDevelopmentRun  # the UI on http://localhost:8087 with live reload, /api/ proxied to the app on :8080
 ```
 
 On Windows use `gradlew.bat` (the Makefile auto-detects). Boot jar: `service/bootstrap/build/libs/delivery.jar`.

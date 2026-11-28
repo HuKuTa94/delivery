@@ -42,8 +42,8 @@ include("tests:e2e")
 // Load tests (Gatling) of the running application
 include("tests:load")
 
-// UI: the page of the field with couriers and orders
-include("ui")
+// Frontend: the page of the field with couriers and orders
+include("frontend")
 
 pluginManagement {
     repositories {
