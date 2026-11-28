@@ -41,14 +41,14 @@ make clean         # ./gradlew clean (build output only, Docker is untouched)
 make clean-docker-data   # down -v for both stands: removes containers AND the Postgres/Kafka data volumes
 ./gradlew detekt build bootJar -x test   # Detekt, then the build without tests, as `run` and the suites do
 ./gradlew detekt   # static analysis only
-./gradlew :service:core:domain:test   # single module
+./gradlew :backend:core:domain:test   # single module
 ./gradlew :tests:architecture:test
 ./gradlew :tests:load:gatlingRun --simulation <FQCN> -PordersPerSecond=50 -PdurationSeconds=300   # one simulation, other load
 ./gradlew :frontend:jsBrowserDistribution    # the UI page: frontend/build/dist/js/productionExecutable (index.html + frontend.js)
 ./gradlew :frontend:jsBrowserDevelopmentRun  # the UI on http://localhost:8087 with live reload, /api/ proxied to the app on :8080
 ```
 
-On Windows use `gradlew.bat` (the Makefile auto-detects). Boot jar: `service/bootstrap/build/libs/delivery.jar`.
+On Windows use `gradlew.bat` (the Makefile auto-detects). Boot jar: `backend/bootstrap/build/libs/delivery.jar`.
 
 Stands: both run `docker-compose.yaml` with the shared `delivery-app` image and publish the same ports, so only one
 runs at a time. The dev stand (`make run`, project `delivery`) keeps its data. `test-smoke`, `test-e2e` and `test-load`

@@ -5,28 +5,28 @@ rootProject.name = "delivery"
 
 includeBuild("build-logic")
 
-// Service: everything that ships in delivery.jar
+// Backend: everything that ships in delivery.jar
 
 // Core
-include("service:core:domain")
-include("service:core:application")
+include("backend:core:domain")
+include("backend:core:application")
 
 // In/Primary/Drive adapters
-include("service:api:http")
-include("service:api:kafka")
-include("service:api:scheduler")
+include("backend:api:http")
+include("backend:api:kafka")
+include("backend:api:scheduler")
 
 // Out/Secondary/Driven adapters
-include("service:infrastructure:grpc")
-include("service:infrastructure:kafka")
-include("service:infrastructure:persistence:orm:commons")
-include("service:infrastructure:persistence:orm:ktorm")
-include("service:infrastructure:persistence:orm:spring")
-include("service:infrastructure:persistence:in-memory")
-include("service:infrastructure:persistence:migrations")
+include("backend:infrastructure:grpc")
+include("backend:infrastructure:kafka")
+include("backend:infrastructure:persistence:orm:commons")
+include("backend:infrastructure:persistence:orm:ktorm")
+include("backend:infrastructure:persistence:orm:spring")
+include("backend:infrastructure:persistence:in-memory")
+include("backend:infrastructure:persistence:migrations")
 
 // Bootstrap: composition root of whole application (Spring Boot app, bean wiring, boot jar)
-include("service:bootstrap")
+include("backend:bootstrap")
 
 // Tests: suites that check the service as a whole
 

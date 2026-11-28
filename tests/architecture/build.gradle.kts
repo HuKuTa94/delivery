@@ -4,7 +4,7 @@ plugins {
 
 dependencies {
     // all project dependencies
-    implementation(project(":service:bootstrap"))
+    implementation(project(":backend:bootstrap"))
 
     // arch unit
     implementation(libs.archunit.junit5)

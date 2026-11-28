@@ -11,7 +11,7 @@ Base package: `github.com.hukuta94.delivery`.
 ## Module layout
 
 ```
-service/             Everything that ships in delivery.jar
+backend/             Everything that ships in delivery.jar
   core/
     domain/          Pure domain: aggregates, value objects, domain events, business rules. NO frameworks.
     application/     Use cases, ports (output interfaces), queries (CQRS read side), event handlers, inbox/outbox relay
@@ -51,7 +51,7 @@ frontend/            Browser page of the field with all couriers and active orde
 build-logic/         Convention plugins: `common-setup`, `protobuf-dependencies`
 ```
 
-`service/` and `tests/` are grouping folders, not layers: Gradle paths include them (`:service:core:domain`,
+`backend/` and `tests/` are grouping folders, not layers: Gradle paths include them (`:backend:core:domain`,
 `:tests:architecture`), Kotlin packages don't (`github.com.hukuta94.delivery.core.domain`).
 
 New modules must be registered in `settings.gradle.kts` and normally apply `id("common-setup")`
@@ -74,7 +74,7 @@ Breaking these fails the build. Check `ArchitecturePackages.kt` / `*PackageTest.
 - Frameworks are allowed in application/adapters; extra framework packages used in tested layers must be added to `FRAMEWORK_PACKAGES`.
 
 Core classes are **not** Spring beans by annotation: they are plain classes instantiated in
-`service/bootstrap/.../*Configuration.kt` with `@Bean` methods. When adding a use case, port impl, handler or
+`backend/bootstrap/.../*Configuration.kt` with `@Bean` methods. When adding a use case, port impl, handler or
 rule, also wire it in the matching configuration class.
 
 ## Flow
@@ -110,11 +110,11 @@ A job never overlaps itself, but jobs run at the same time as each other: a new 
 job changes (today they are split by status: free couriers + created orders vs busy couriers + assigned orders).
 Events are (de)serialized with Jackson via `ApplicationEventSerializer` / `ApplicationEventDeserializer`; new events need serializer/deserializer coverage and tests.
 
-Proto contracts: `service/api/kafka/src/main/proto`, `service/infrastructure/grpc/src/main/proto`, `service/infrastructure/kafka/src/main/proto` (modules use the `protobuf-dependencies` plugin).
+Proto contracts: `backend/api/kafka/src/main/proto`, `backend/infrastructure/grpc/src/main/proto`, `backend/infrastructure/kafka/src/main/proto` (modules use the `protobuf-dependencies` plugin).
 
 ## Configuration
 
-`service/bootstrap/src/main/resources/application.yml`:
+`backend/bootstrap/src/main/resources/application.yml`:
 - `delivery.orm`: `spring-jpa` | `ktorm` | `inmemory` selects the persistence implementation via `@ConditionalOnProperty`. Any new port implementation must be provided for **each** ORM configuration that needs it (`SpringOrmConfiguration`, `KtormOrmConfiguration`, `InMemoryRepositoryConfiguration`).
 - `delivery.geo-location`: `grpc` | `in-memory` selects the `GetLocationPort` implementation the same way:
   `GrpcConfiguration` (`GeoServiceGrpcClient`) or `InMemoryGeoLocationConfiguration` (`InMemoryGetLocation`, a random valid location).

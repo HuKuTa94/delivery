@@ -10,8 +10,8 @@ dependencies {
     // of the service would do, so the tests don't depend on the service's modules
     testProtobuf(
         files(
-            rootDir.resolve("service/api/kafka/src/main/proto"),
-            rootDir.resolve("service/infrastructure/kafka/src/main/proto"),
+            rootDir.resolve("backend/api/kafka/src/main/proto"),
+            rootDir.resolve("backend/infrastructure/kafka/src/main/proto"),
         )
     )
 
