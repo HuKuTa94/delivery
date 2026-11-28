@@ -15,12 +15,17 @@ tasks {
 
     register<Test>("smokeTest") {
         group = "verification"
-        description = "Runs smoke tests against a running application (-PbaseUrl=..., default http://localhost:8080)"
+        description = "Runs smoke tests against a running application and its UI " +
+            "(-PbaseUrl=..., default http://localhost:8080; -PuiUrl=..., default http://localhost:8086)"
         classpath = sourceSets.test.get().runtimeClasspath
         testClassesDirs = sourceSets.test.get().output.classesDirs
         systemProperty(
             "delivery.base-url",
             providers.gradleProperty("baseUrl").getOrElse("http://localhost:8080")
+        )
+        systemProperty(
+            "delivery.ui-url",
+            providers.gradleProperty("uiUrl").getOrElse("http://localhost:8086")
         )
         // The application under test changes outside of this build, so a previous result never applies
         outputs.upToDateWhen { false }

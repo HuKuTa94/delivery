@@ -9,6 +9,18 @@ style:
     active: true
   ClassOrdering:
     active: true
+  # The model and the motion of the UI page don't know the browser: the HTTP API is for ui/api, the drawing for
+  # ui/canvas and the wiring for the root package of ui
+  ForbiddenImport:
+    active: true
+    includes: ['**/delivery/ui/model/**', '**/delivery/ui/motion/**']
+    forbiddenImports:
+      - value: 'kotlinx.browser.*'
+        reason: 'The model and the motion of the UI page are free of the browser.'
+      - value: 'kotlinx.dom.*'
+        reason: 'The model and the motion of the UI page are free of the DOM.'
+      - value: 'org.w3c.*'
+        reason: 'The model and the motion of the UI page are free of the DOM and the web APIs.'
   AbstractClassCanBeConcreteClass:
     active: false
   AbstractClassCanBeInterface:

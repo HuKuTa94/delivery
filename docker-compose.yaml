@@ -133,6 +133,21 @@ services:
       timeout: 2s
       retries: 60
 
+  # The UI, http://localhost:8086: nginx serves the page of ui/ and proxies /api/ to the app, so the page and the API
+  # share one origin and the page needs no CORS (docker/ui). One image for every stand, as for the app
+  ui:
+    image: delivery-ui:latest
+    build:
+      context: .
+      dockerfile: docker/ui/Dockerfile
+    depends_on:
+      app:
+        condition: service_healthy
+        # nginx resolves the address of the app once, at its start, and a recreated app container gets another one
+        restart: true
+    ports:
+      - "8086:80"
+
   # Monitoring of the stand (http://localhost:9090), configs in docker/monitoring.
   # Scrapes /actuator/prometheus of the app every 5 s; the metrics live as long as the stand's volumes
   prometheus:

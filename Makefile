@@ -25,7 +25,8 @@ endif
 # project of its own (containers, network and volumes delivery-test_*), started from scratch by every suite and left
 # up afterwards, so its data can be inspected
 TEST_STAND := $(COMPOSE_CMD) -p delivery-test
-# Detekt first: Gradle runs the tasks in command-line order, so a finding fails the build before anything is compiled
+# Detekt first: Gradle runs the tasks in command-line order, so a finding fails the build before anything is compiled.
+# `build` also makes the page of the UI image (ui:jsBrowserDistribution)
 BUILD_JAR := $(GRADLEW) detekt build bootJar -x test
 
 # Removes what an earlier run left in the test stand and starts it again, waiting until every service is healthy
@@ -34,12 +35,12 @@ $(TEST_STAND) down -v
 $(TEST_STAND) up -d --wait
 endef
 
-# First lines of a suite: refuses to run beside the dev stand, builds the image of the current sources and resets
+# First lines of a suite: refuses to run beside the dev stand, builds the images of the current sources and resets
 # the test stand
 define START_TEST_STAND
 $(if $(shell $(COMPOSE_CMD) ps -q 2> $(NULL_DEVICE)),$(error The dev stand is running and holds the ports of the test stand: run 'make stop' first))
 $(BUILD_JAR)
-$(DEV_ENVS) $(COMPOSE_CMD) build app
+$(DEV_ENVS) $(COMPOSE_CMD) build app ui
 $(RESET_TEST_STAND)
 endef
 
@@ -50,7 +51,7 @@ endef
 test:
 	$(GRADLEW) detekt test --rerun
 
-# Smoke tests against the app of a clean test stand at http://localhost:8080
+# Smoke tests against the app of a clean test stand at http://localhost:8080 and its UI at http://localhost:8086
 test-smoke:
 	$(START_TEST_STAND)
 	$(GRADLEW) :tests:smoke:smokeTest
