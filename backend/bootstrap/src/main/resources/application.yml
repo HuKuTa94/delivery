@@ -13,6 +13,10 @@ delivery:
     max-batches-per-run: 20
     # Timeout of the transaction of one batch (order creation calls the Geo service in it).
     transaction-timeout: 5s
+  courier-movement:
+    # Couriers step at most once per interval, however many instances of the application run. Less than the 1 s delay
+    # of the movement job, so a single instance never skips its own runs.
+    min-interval: 900ms
 
   cors:
     allowed-origins:

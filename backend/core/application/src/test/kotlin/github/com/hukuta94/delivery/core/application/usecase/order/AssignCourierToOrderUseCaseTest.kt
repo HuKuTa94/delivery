@@ -3,6 +3,7 @@ package github.com.hukuta94.delivery.core.application.usecase.order
 import github.com.hukuta94.delivery.core.application.port.AtomicOperationPort
 import github.com.hukuta94.delivery.core.application.port.AtomicOperatorFake
 import github.com.hukuta94.delivery.core.application.port.AtomicOperatorPort
+import github.com.hukuta94.delivery.core.application.port.JobLockFake
 import github.com.hukuta94.delivery.core.application.port.repository.domain.CourierRepositoryFake
 import github.com.hukuta94.delivery.core.application.port.repository.domain.OrderRepositoryFake
 import github.com.hukuta94.delivery.core.application.port.repository.event.OutboxEventRepositoryFake
@@ -40,6 +41,7 @@ class AssignCourierToOrderUseCaseTest : StringSpec({
     val orderRepository = OrderRepositoryFake()
     val courierRepository = CourierRepositoryFake()
     val outboxEventRepository = OutboxEventRepositoryFake()
+    val jobLock = JobLockFake()
 
     fun assignUseCase(atomicOperator: AtomicOperatorPort) = AssignCourierToOrderUseCase(
         orderRepository = orderRepository,
@@ -47,6 +49,7 @@ class AssignCourierToOrderUseCaseTest : StringSpec({
         dispatchOrderToCourierBusinessRule = DispatchOrderToCourierBusinessRuleImpl(),
         atomicOperator = atomicOperator,
         outboxEventRepositoryPort = outboxEventRepository,
+        jobLock = jobLock,
     )
 
     fun savedAssignments(): List<Pair<UUID, UUID>> = outboxEventRepository.savedEvents
@@ -57,11 +60,33 @@ class AssignCourierToOrderUseCaseTest : StringSpec({
         orderRepository.clear()
         courierRepository.clear()
         outboxEventRepository.clear()
+        jobLock.heldByAnotherInstance = false
     }
 
     val sut = assignUseCase(AtomicOperatorFake())
 
     beforeTest { clearRepositories() }
+
+    "nothing is assigned while another instance assigns" {
+        // Given
+        jobLock.heldByAnotherInstance = true
+        val order = createdOrder()
+        val courier = freeCourier()
+        orderRepository.add(order)
+        courierRepository.add(courier)
+
+        // When
+        sut()
+
+        // Then
+        assertSoftly {
+            order.status shouldBe OrderStatus.CREATED
+            courier.status shouldBe CourierStatus.FREE
+            orderRepository.updatedIds.shouldBeEmpty()
+            courierRepository.updatedIds.shouldBeEmpty()
+            outboxEventRepository.savedEvents.shouldBeEmpty()
+        }
+    }
 
     "free courier takes a created order and becomes busy" {
         // Given
@@ -292,6 +317,7 @@ class AssignCourierToOrderUseCaseTest : StringSpec({
             dispatchOrderToCourierBusinessRule = noSuitableCourier,
             atomicOperator = AtomicOperatorFake(),
             outboxEventRepositoryPort = outboxEventRepository,
+            jobLock = jobLock,
         )
         orderRepository.add(createdOrder())
         courierRepository.add(freeCourier())

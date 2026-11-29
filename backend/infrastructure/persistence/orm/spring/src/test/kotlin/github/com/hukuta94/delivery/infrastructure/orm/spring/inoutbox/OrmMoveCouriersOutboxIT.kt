@@ -3,6 +3,7 @@ package github.com.hukuta94.delivery.infrastructure.orm.spring.inoutbox
 import github.com.hukuta94.delivery.core.application.event.EventSerializer
 import github.com.hukuta94.delivery.core.application.event.inoutbox.BoxEventMessageStatus
 import github.com.hukuta94.delivery.core.application.port.AtomicOperatorFake
+import github.com.hukuta94.delivery.core.application.port.JobLockFake
 import github.com.hukuta94.delivery.core.application.usecase.courier.MoveCouriersUseCase
 import github.com.hukuta94.delivery.core.domain.aggregate.courier.busyCourier
 import github.com.hukuta94.delivery.core.domain.aggregate.order.OrderCompletedEvent
@@ -18,6 +19,7 @@ import github.com.hukuta94.delivery.infrastructure.orm.spring.repository.domain.
 import github.com.hukuta94.delivery.infrastructure.orm.spring.repository.event.SpringJpaOutboxEventRepository
 import github.com.hukuta94.delivery.infrastructure.orm.spring.repository.event.SpringJpaOutboxEventRepositoryAdapter
 import io.kotest.matchers.shouldBe
+import kotlin.time.Duration
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
 
@@ -42,6 +44,8 @@ internal class OrmMoveCouriersOutboxIT : SpringJpaIntegrationSpec() {
                 CompleteOrderBusinessRuleImpl(),
                 AtomicOperatorFake(),
                 outboxAdapter,
+                JobLockFake(),
+                Duration.ZERO,
             )
 
             val deliveryLocation = location(5, 5)

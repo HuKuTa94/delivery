@@ -3,6 +3,7 @@ package github.com.hukuta94.delivery.infrastructure.orm.ktorm.repository.domain
 import github.com.hukuta94.delivery.core.application.event.EventSerializer
 import github.com.hukuta94.delivery.core.application.event.inoutbox.BoxEventMessageStatus
 import github.com.hukuta94.delivery.core.application.port.AtomicOperatorFake
+import github.com.hukuta94.delivery.core.application.port.JobLockFake
 import github.com.hukuta94.delivery.core.application.usecase.courier.MoveCouriersUseCase
 import github.com.hukuta94.delivery.core.domain.aggregate.courier.busyCourier
 import github.com.hukuta94.delivery.core.domain.aggregate.order.OrderCompletedEvent
@@ -13,6 +14,7 @@ import github.com.hukuta94.delivery.core.domain.rule.impl.CompleteOrderBusinessR
 import github.com.hukuta94.delivery.infrastructure.orm.ktorm.integration.KtormIntegrationSpec
 import github.com.hukuta94.delivery.infrastructure.orm.ktorm.repository.event.KtormOutboxEventRepository
 import io.kotest.matchers.shouldBe
+import kotlin.time.Duration
 
 /**
  * Verifies A2 under Ktorm: completing an order through the use case collects the
@@ -30,6 +32,8 @@ internal class KtormMoveCouriersOutboxIT : KtormIntegrationSpec() {
                 CompleteOrderBusinessRuleImpl(),
                 AtomicOperatorFake(),
                 outboxRepository,
+                JobLockFake(),
+                Duration.ZERO,
             )
 
             val deliveryLocation = location(5, 5)

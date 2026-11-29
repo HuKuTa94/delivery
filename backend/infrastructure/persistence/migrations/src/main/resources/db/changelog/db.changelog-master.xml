@@ -403,4 +403,21 @@
         </createIndex>
     </changeSet>
 
+    <!-- When each scheduled job last started, so the instances of the application don't run it more often than its interval -->
+    <changeSet id="create_job_runs_table" author="Nikita Koshelev">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="job_runs"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="job_runs">
+            <column name="name" type="varchar(64)">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_job_runs"/>
+            </column>
+            <column name="started_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
 </databaseChangeLog>

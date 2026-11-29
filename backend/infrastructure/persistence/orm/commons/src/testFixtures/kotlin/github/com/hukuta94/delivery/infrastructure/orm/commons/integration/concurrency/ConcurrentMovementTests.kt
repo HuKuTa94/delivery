@@ -28,12 +28,16 @@ import io.kotest.matchers.maps.shouldBeEmpty
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import kotlin.concurrent.thread
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 private const val MOVERS = 4
 private const val ROUNDS = 30
 private const val ASSIGNMENTS_ALONGSIDE = 5
 private val ROUND_TIMEOUT = 10.seconds
+
+/** Movers of a round start at once: the round is one tick of the movement */
+private val TICK = 1.minutes
 
 /**
  * Courier movement by several instances at once:
@@ -178,6 +182,7 @@ private class ConcurrentMovement(
         dispatchOrderToCourierBusinessRule = DispatchOrderToCourierBusinessRuleImpl(),
         atomicOperator = adapters.atomicOperator,
         outboxEventRepositoryPort = adapters.outboxEventRepository,
+        jobLock = adapters.jobLock,
     )
 
     /** [ROUNDS] rounds, each on a clean database, with every mover and the assignment alongside started at once */
@@ -265,6 +270,8 @@ private class ConcurrentMovement(
         completeOrderBusinessRule = CompleteOrderBusinessRuleImpl(),
         atomicOperator = adapters.atomicOperator,
         outboxEventRepositoryPort = adapters.outboxEventRepository,
+        jobLock = adapters.jobLock,
+        minInterval = TICK,
     )
 }
 

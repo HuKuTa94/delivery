@@ -239,6 +239,7 @@ private class ConcurrentAssignment(
         dispatchOrderToCourierBusinessRule = DispatchOrderToCourierBusinessRuleImpl(),
         atomicOperator = adapters.atomicOperator,
         outboxEventRepositoryPort = adapters.outboxEventRepository,
+        jobLock = adapters.jobLock,
     )
 
     private fun assignedOrders(): Map<UUID, UUID> = adapters.orderRepository

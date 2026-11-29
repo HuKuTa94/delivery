@@ -3,6 +3,7 @@ package github.com.hukuta94.delivery.core.application.usecase.courier
 import github.com.hukuta94.delivery.core.application.port.AtomicOperationPort
 import github.com.hukuta94.delivery.core.application.port.AtomicOperatorFake
 import github.com.hukuta94.delivery.core.application.port.AtomicOperatorPort
+import github.com.hukuta94.delivery.core.application.port.JobLockFake
 import github.com.hukuta94.delivery.core.application.port.repository.domain.CourierRepositoryFake
 import github.com.hukuta94.delivery.core.application.port.repository.domain.OrderRepositoryFake
 import github.com.hukuta94.delivery.core.application.port.repository.event.OutboxEventRepositoryFake
@@ -35,12 +36,14 @@ import io.kotest.property.arbitrary.enum
 import io.kotest.property.checkAll
 import java.util.UUID
 import kotlin.math.ceil
+import kotlin.time.Duration.Companion.milliseconds
 
 class MoveCouriersUseCaseTest : StringSpec({
 
     val orderRepository = OrderRepositoryFake()
     val courierRepository = CourierRepositoryFake()
     val outboxEventRepository = OutboxEventRepositoryFake()
+    val jobLock = JobLockFake()
 
     fun moveUseCase(atomicOperator: AtomicOperatorPort) = MoveCouriersUseCase(
         orderRepository = orderRepository,
@@ -48,6 +51,8 @@ class MoveCouriersUseCaseTest : StringSpec({
         completeOrderBusinessRule = CompleteOrderBusinessRuleImpl(),
         atomicOperator = atomicOperator,
         outboxEventRepositoryPort = outboxEventRepository,
+        jobLock = jobLock,
+        minInterval = MIN_INTERVAL,
     )
 
     fun completedOrderIds(): List<UUID> = outboxEventRepository.savedEvents
@@ -58,6 +63,7 @@ class MoveCouriersUseCaseTest : StringSpec({
         orderRepository.clear()
         courierRepository.clear()
         outboxEventRepository.clear()
+        jobLock.heldByAnotherInstance = false
     }
 
     val sut = moveUseCase(AtomicOperatorFake())
@@ -72,6 +78,38 @@ class MoveCouriersUseCaseTest : StringSpec({
     }
 
     beforeTest { clearRepositories() }
+
+    "nobody moves while another instance moves the couriers" {
+        // Given
+        jobLock.heldByAnotherInstance = true
+        val courierLocation = location(5, 5)
+        val courier = busyCourier(location = courierLocation)
+        orderRepository.add(
+            assignedOrder(
+                location = location(5, 6),
+                courier = courier,
+            )
+        )
+        courierRepository.add(courier)
+
+        // When
+        sut()
+
+        // Then
+        assertSoftly {
+            courier.location shouldBe courierLocation
+            courierRepository.updatedIds.shouldBeEmpty()
+            outboxEventRepository.savedEvents.shouldBeEmpty()
+        }
+    }
+
+    "the movement runs at most once per its interval, however many instances run it" {
+        // When
+        sut()
+
+        // Then
+        jobLock.minIntervals[MoveCouriersUseCase.JOB] shouldBe MIN_INTERVAL
+    }
 
     "courier one step away from the order delivers it and becomes free" {
         // Given
@@ -397,6 +435,7 @@ class MoveCouriersUseCaseTest : StringSpec({
     companion object {
         /** Guard against an endless loop, well above the longest delivery (corner to corner on foot: 18 ticks). */
         private const val TICK_LIMIT = 100
+        private val MIN_INTERVAL = 900.milliseconds
         private val ANY_LOCATION: Arb<Location> = arbitrary { randomLocation(random = it.random) }
     }
 }

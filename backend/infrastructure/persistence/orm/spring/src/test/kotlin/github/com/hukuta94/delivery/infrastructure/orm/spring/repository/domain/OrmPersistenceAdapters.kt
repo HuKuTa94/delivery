@@ -2,11 +2,13 @@ package github.com.hukuta94.delivery.infrastructure.orm.spring.repository.domain
 
 import github.com.hukuta94.delivery.core.application.event.EventSerializer
 import github.com.hukuta94.delivery.infrastructure.orm.commons.AtomicTransactionOperator
+import github.com.hukuta94.delivery.infrastructure.orm.commons.JdbcJobLockAdapter
 import github.com.hukuta94.delivery.infrastructure.orm.commons.integration.concurrency.PersistenceAdapters
 import github.com.hukuta94.delivery.infrastructure.orm.spring.repository.event.SpringJpaOutboxEventRepository
 import github.com.hukuta94.delivery.infrastructure.orm.spring.repository.event.SpringJpaOutboxEventRepositoryAdapter
 import org.springframework.context.ApplicationContext
 import org.springframework.transaction.PlatformTransactionManager
+import javax.sql.DataSource
 
 /** The Spring JPA adapters of [context], in transactions of its transaction manager as in the application */
 internal fun ormPersistenceAdapters(context: ApplicationContext): PersistenceAdapters {
@@ -20,5 +22,6 @@ internal fun ormPersistenceAdapters(context: ApplicationContext): PersistenceAda
         outboxEventRepository = outboxRepository,
         outboxRelayRepository = outboxRepository,
         atomicOperator = AtomicTransactionOperator(context.getBean(PlatformTransactionManager::class.java)),
+        jobLock = JdbcJobLockAdapter(context.getBean(DataSource::class.java)),
     )
 }

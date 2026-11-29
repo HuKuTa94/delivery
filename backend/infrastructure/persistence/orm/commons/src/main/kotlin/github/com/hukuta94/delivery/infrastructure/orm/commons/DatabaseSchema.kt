@@ -64,3 +64,12 @@ object Messages {
 object MessageStatuses {
     const val TABLE_NAME = "message_statuses"
 }
+
+object JobRuns {
+    const val TABLE_NAME = "job_runs"
+
+    object Column {
+        const val NAME = "name"
+        const val STARTED_AT = "started_at"
+    }
+}

@@ -3,6 +3,7 @@ package github.com.hukuta94.delivery.infrastructure.orm.commons.integration.conc
 import github.com.hukuta94.delivery.core.application.event.EventDeserializer
 import github.com.hukuta94.delivery.core.application.event.inoutbox.BoxEventMessageStatus
 import github.com.hukuta94.delivery.core.application.port.AtomicOperatorPort
+import github.com.hukuta94.delivery.core.application.port.JobLockPort
 import github.com.hukuta94.delivery.core.application.port.repository.domain.CourierRepositoryPort
 import github.com.hukuta94.delivery.core.application.port.repository.domain.OrderRepositoryPort
 import github.com.hukuta94.delivery.core.application.port.repository.event.BoxEventMessageRelayRepositoryPort
@@ -37,6 +38,7 @@ class PersistenceAdapters(
     val outboxEventRepository: OutboxEventRepositoryPort,
     val outboxRelayRepository: BoxEventMessageRelayRepositoryPort,
     val atomicOperator: AtomicOperatorPort,
+    val jobLock: JobLockPort,
 )
 
 /**

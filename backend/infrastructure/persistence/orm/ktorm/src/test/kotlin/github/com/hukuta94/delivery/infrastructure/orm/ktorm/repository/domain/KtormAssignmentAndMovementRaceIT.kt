@@ -11,6 +11,7 @@ import github.com.hukuta94.delivery.core.domain.common.location
 import github.com.hukuta94.delivery.core.domain.rule.impl.CompleteOrderBusinessRuleImpl
 import github.com.hukuta94.delivery.core.domain.rule.impl.DispatchOrderToCourierBusinessRuleImpl
 import github.com.hukuta94.delivery.infrastructure.orm.commons.AtomicTransactionOperator
+import github.com.hukuta94.delivery.infrastructure.orm.commons.JdbcJobLockAdapter
 import github.com.hukuta94.delivery.infrastructure.orm.commons.integration.PostgresTestContainer
 import github.com.hukuta94.delivery.infrastructure.orm.commons.integration.concurrency.StartGate
 import github.com.hukuta94.delivery.infrastructure.orm.commons.integration.concurrency.failuresByType
@@ -25,7 +26,9 @@ import io.kotest.matchers.shouldBe
 import org.ktorm.database.Database
 import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.transaction.PlatformTransactionManager
+import javax.sql.DataSource
 import java.util.UUID
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -44,6 +47,7 @@ internal class KtormAssignmentAndMovementRaceIT : StringSpec() {
 
         val database = context.getBean(Database::class.java)
         val atomicOperator = AtomicTransactionOperator(context.getBean(PlatformTransactionManager::class.java))
+        val jobLock = JdbcJobLockAdapter(context.getBean(DataSource::class.java))
         val orderRepository = KtormOrderRepository(database)
         val courierRepository = KtormCourierRepository(database)
         val outboxRepository = KtormOutboxEventRepository(
@@ -57,6 +61,7 @@ internal class KtormAssignmentAndMovementRaceIT : StringSpec() {
             dispatchOrderToCourierBusinessRule = DispatchOrderToCourierBusinessRuleImpl(),
             atomicOperator = atomicOperator,
             outboxEventRepositoryPort = outboxRepository,
+            jobLock = jobLock,
         )
         val moveCouriers = MoveCouriersUseCase(
             orderRepository = orderRepository,
@@ -64,6 +69,9 @@ internal class KtormAssignmentAndMovementRaceIT : StringSpec() {
             completeOrderBusinessRule = CompleteOrderBusinessRuleImpl(),
             atomicOperator = atomicOperator,
             outboxEventRepositoryPort = outboxRepository,
+            jobLock = jobLock,
+            // One mover per round: every round steps the couriers
+            minInterval = Duration.ZERO,
         )
 
         // Couriers a step from their orders and as many created orders, then both use cases at once

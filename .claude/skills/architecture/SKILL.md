@@ -109,6 +109,10 @@ Every `@Scheduled` job (order assignment, courier movement, inbox relay, outbox 
 scheduler of its own: `@Scheduled(scheduler = <Job>.TASK_SCHEDULER)`, beans in `bootstrap/.../SchedulerConfiguration`.
 A job never overlaps itself, but jobs run at the same time as each other: a new job must not change rows another
 job changes (today they are split by status: free couriers + created orders vs busy couriers + assigned orders).
+Across instances of the application, assignment and movement take `JobLockPort` first in their atomic block
+(`JdbcJobLockAdapter`: advisory lock + `job_runs.started_at`): one instance runs a job at a time, the others skip the
+run without waiting; movement at most once per `delivery.courier-movement.min-interval`, so instances don't speed
+couriers up. Use cases run in `doAtomicallyWith(atomicOperator)`; the schedulers call them in `runBlocking`.
 Events are (de)serialized with Jackson via `ApplicationEventSerializer` / `ApplicationEventDeserializer`; new events need serializer/deserializer coverage and tests.
 
 Proto contracts: `backend/api/kafka/src/main/proto`, `backend/infrastructure/grpc/src/main/proto`, `backend/infrastructure/kafka/src/main/proto` (modules use the `protobuf-dependencies` plugin).

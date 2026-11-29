@@ -11,6 +11,7 @@ import github.com.hukuta94.delivery.core.domain.common.location
 import github.com.hukuta94.delivery.core.domain.rule.impl.CompleteOrderBusinessRuleImpl
 import github.com.hukuta94.delivery.core.domain.rule.impl.DispatchOrderToCourierBusinessRuleImpl
 import github.com.hukuta94.delivery.infrastructure.orm.commons.AtomicTransactionOperator
+import github.com.hukuta94.delivery.infrastructure.orm.commons.JdbcJobLockAdapter
 import github.com.hukuta94.delivery.infrastructure.orm.commons.integration.concurrency.StartGate
 import github.com.hukuta94.delivery.infrastructure.orm.commons.integration.concurrency.failuresByType
 import github.com.hukuta94.delivery.infrastructure.orm.spring.integration.SpringJpaIntegrationSpec
@@ -22,7 +23,9 @@ import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.maps.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import org.springframework.transaction.PlatformTransactionManager
+import javax.sql.DataSource
 import java.util.UUID
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -40,6 +43,7 @@ internal class OrmAssignmentAndMovementRaceIT : SpringJpaIntegrationSpec() {
         )
         // The production operator, as in the application: one transaction per use case
         val atomicOperator = AtomicTransactionOperator(context.getBean(PlatformTransactionManager::class.java))
+        val jobLock = JdbcJobLockAdapter(context.getBean(DataSource::class.java))
 
         val assignCouriers = AssignCourierToOrderUseCase(
             orderRepository = orderRepository,
@@ -47,6 +51,7 @@ internal class OrmAssignmentAndMovementRaceIT : SpringJpaIntegrationSpec() {
             dispatchOrderToCourierBusinessRule = DispatchOrderToCourierBusinessRuleImpl(),
             atomicOperator = atomicOperator,
             outboxEventRepositoryPort = outboxRepository,
+            jobLock = jobLock,
         )
         val moveCouriers = MoveCouriersUseCase(
             orderRepository = orderRepository,
@@ -54,6 +59,9 @@ internal class OrmAssignmentAndMovementRaceIT : SpringJpaIntegrationSpec() {
             completeOrderBusinessRule = CompleteOrderBusinessRuleImpl(),
             atomicOperator = atomicOperator,
             outboxEventRepositoryPort = outboxRepository,
+            jobLock = jobLock,
+            // One mover per round: every round steps the couriers
+            minInterval = Duration.ZERO,
         )
 
         // Couriers a step from their orders and as many created orders, then both use cases at once

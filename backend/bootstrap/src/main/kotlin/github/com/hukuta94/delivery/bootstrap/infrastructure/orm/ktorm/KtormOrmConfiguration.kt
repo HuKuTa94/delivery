@@ -1,7 +1,7 @@
 package github.com.hukuta94.delivery.bootstrap.infrastructure.orm.ktorm
 
 import github.com.hukuta94.delivery.bootstrap.infrastructure.RelayProperties
-import github.com.hukuta94.delivery.bootstrap.infrastructure.orm.AtomicOperatorConfiguration
+import github.com.hukuta94.delivery.bootstrap.infrastructure.orm.OrmCommonsConfiguration
 import github.com.hukuta94.delivery.core.application.event.EventDeserializer
 import github.com.hukuta94.delivery.core.application.event.EventPublisher
 import github.com.hukuta94.delivery.core.application.event.EventSerializer
@@ -34,7 +34,7 @@ import javax.sql.DataSource
     name = ["orm"],
     havingValue = "ktorm",
 )
-@Import(AtomicOperatorConfiguration::class)
+@Import(OrmCommonsConfiguration::class)
 open class KtormOrmConfiguration {
 
     @Bean

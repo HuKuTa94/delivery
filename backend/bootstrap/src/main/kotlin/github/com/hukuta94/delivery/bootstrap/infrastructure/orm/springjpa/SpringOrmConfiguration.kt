@@ -1,7 +1,7 @@
 package github.com.hukuta94.delivery.bootstrap.infrastructure.orm.springjpa
 
 import github.com.hukuta94.delivery.bootstrap.infrastructure.RelayProperties
-import github.com.hukuta94.delivery.bootstrap.infrastructure.orm.AtomicOperatorConfiguration
+import github.com.hukuta94.delivery.bootstrap.infrastructure.orm.OrmCommonsConfiguration
 import github.com.hukuta94.delivery.core.application.event.EventDeserializer
 import github.com.hukuta94.delivery.core.application.event.EventPublisher
 import github.com.hukuta94.delivery.core.application.event.EventSerializer
@@ -30,7 +30,7 @@ import org.springframework.transaction.PlatformTransactionManager
     havingValue = "spring-jpa",
     matchIfMissing = true,
 )
-@Import(AtomicOperatorConfiguration::class)
+@Import(OrmCommonsConfiguration::class)
 @EntityScan(
     basePackages = [
         "github.com.hukuta94.delivery.infrastructure.orm.spring.model.entity"

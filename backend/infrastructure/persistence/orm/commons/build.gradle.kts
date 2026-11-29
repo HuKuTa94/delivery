@@ -16,7 +16,7 @@ dependencies {
     // spring context
     implementation(libs.spring.tx)
     implementation(libs.spring.context)
-    testImplementation(libs.spring.jdbc)
+    implementation(libs.spring.jdbc)
 
     // coroutines
     implementation(libs.kotlinx.coroutines.core)
