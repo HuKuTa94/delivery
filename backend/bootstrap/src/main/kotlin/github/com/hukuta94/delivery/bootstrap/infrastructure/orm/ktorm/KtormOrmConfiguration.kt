@@ -5,7 +5,6 @@ import github.com.hukuta94.delivery.bootstrap.infrastructure.orm.AtomicOperatorC
 import github.com.hukuta94.delivery.core.application.event.EventDeserializer
 import github.com.hukuta94.delivery.core.application.event.EventPublisher
 import github.com.hukuta94.delivery.core.application.event.EventSerializer
-import github.com.hukuta94.delivery.core.application.port.repository.UnitOfWorkPort
 import github.com.hukuta94.delivery.core.application.port.repository.domain.CourierRepositoryPort
 import github.com.hukuta94.delivery.core.application.port.repository.domain.OrderRepositoryPort
 import github.com.hukuta94.delivery.core.application.query.courier.GetAllCouriersQuery
@@ -13,7 +12,6 @@ import github.com.hukuta94.delivery.core.application.query.courier.GetBusyCourie
 import github.com.hukuta94.delivery.core.application.query.order.GetNotCompletedOrdersQuery
 import github.com.hukuta94.delivery.infrastructure.orm.commons.InboxEventMessageRelayJob
 import github.com.hukuta94.delivery.infrastructure.orm.commons.OutboxEventMessageRelayJob
-import github.com.hukuta94.delivery.infrastructure.orm.ktorm.KtormUnitOfWork
 import github.com.hukuta94.delivery.infrastructure.orm.ktorm.query.KtormGetAllCouriersQuery
 import github.com.hukuta94.delivery.infrastructure.orm.ktorm.query.KtormGetBusyCouriersQuery
 import github.com.hukuta94.delivery.infrastructure.orm.ktorm.query.KtormGetNotCompletedOrdersQuery
@@ -44,9 +42,6 @@ open class KtormOrmConfiguration {
         dataSource = dataSource,
         dialect = PostgreSqlDialect()
     )
-
-    @Bean
-    open fun ktormUnitOfWork(): UnitOfWorkPort = KtormUnitOfWork()
 
     @Bean
     open fun ktormCourierRepository(

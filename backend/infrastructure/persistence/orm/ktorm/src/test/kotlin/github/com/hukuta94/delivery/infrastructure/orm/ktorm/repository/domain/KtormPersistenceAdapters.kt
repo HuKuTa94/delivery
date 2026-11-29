@@ -1,11 +1,12 @@
 package github.com.hukuta94.delivery.infrastructure.orm.ktorm.repository.domain
 
 import github.com.hukuta94.delivery.core.application.event.EventSerializer
-import github.com.hukuta94.delivery.core.application.port.repository.UnitOfWorkPort
+import github.com.hukuta94.delivery.infrastructure.orm.commons.AtomicTransactionOperator
 import github.com.hukuta94.delivery.infrastructure.orm.commons.integration.concurrency.PersistenceAdapters
 import github.com.hukuta94.delivery.infrastructure.orm.ktorm.repository.event.KtormOutboxEventRepository
 import org.ktorm.database.Database
 import org.springframework.context.ApplicationContext
+import org.springframework.transaction.PlatformTransactionManager
 
 /** The Ktorm adapters of [context] built from KtormTransactionTestConfig, with transactions as in the application */
 internal fun ktormPersistenceAdapters(context: ApplicationContext): PersistenceAdapters {
@@ -19,6 +20,6 @@ internal fun ktormPersistenceAdapters(context: ApplicationContext): PersistenceA
         courierRepository = KtormCourierRepository(database),
         outboxEventRepository = outboxRepository,
         outboxRelayRepository = outboxRepository,
-        unitOfWork = context.getBean(UnitOfWorkPort::class.java),
+        atomicOperator = AtomicTransactionOperator(context.getBean(PlatformTransactionManager::class.java)),
     )
 }

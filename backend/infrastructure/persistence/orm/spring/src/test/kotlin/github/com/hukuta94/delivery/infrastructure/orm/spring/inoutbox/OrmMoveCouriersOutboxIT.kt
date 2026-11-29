@@ -2,7 +2,7 @@ package github.com.hukuta94.delivery.infrastructure.orm.spring.inoutbox
 
 import github.com.hukuta94.delivery.core.application.event.EventSerializer
 import github.com.hukuta94.delivery.core.application.event.inoutbox.BoxEventMessageStatus
-import github.com.hukuta94.delivery.core.application.port.repository.UnitOfWorkFake
+import github.com.hukuta94.delivery.core.application.port.AtomicOperatorFake
 import github.com.hukuta94.delivery.core.application.usecase.courier.MoveCouriersUseCase
 import github.com.hukuta94.delivery.core.domain.aggregate.courier.busyCourier
 import github.com.hukuta94.delivery.core.domain.aggregate.order.OrderCompletedEvent
@@ -40,7 +40,7 @@ internal class OrmMoveCouriersOutboxIT : SpringJpaIntegrationSpec() {
                 orderAdapter,
                 courierAdapter,
                 CompleteOrderBusinessRuleImpl(),
-                UnitOfWorkFake(),
+                AtomicOperatorFake(),
                 outboxAdapter,
             )
 

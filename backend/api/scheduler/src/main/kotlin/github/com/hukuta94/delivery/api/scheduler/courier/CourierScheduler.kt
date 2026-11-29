@@ -1,6 +1,7 @@
 package github.com.hukuta94.delivery.api.scheduler.courier
 
 import github.com.hukuta94.delivery.core.application.usecase.courier.MoveCouriersUseCase
+import kotlinx.coroutines.runBlocking
 import org.springframework.scheduling.annotation.Scheduled
 
 class CourierScheduler(
@@ -12,7 +13,7 @@ class CourierScheduler(
         scheduler = TASK_SCHEDULER,
     )
     fun moveCouriers() {
-        moveCouriersUseCase()
+        runBlocking { moveCouriersUseCase() }
     }
 
     companion object {

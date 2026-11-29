@@ -1,6 +1,7 @@
 package github.com.hukuta94.delivery.api.scheduler.order
 
 import github.com.hukuta94.delivery.core.application.usecase.order.AssignCourierToOrderUseCase
+import kotlinx.coroutines.runBlocking
 import org.springframework.scheduling.annotation.Scheduled
 
 class OrderScheduler(
@@ -12,7 +13,7 @@ class OrderScheduler(
         scheduler = TASK_SCHEDULER,
     )
     fun assignCourierToOrders() {
-        assignCourierToOrderUseCase()
+        runBlocking { assignCourierToOrderUseCase() }
     }
 
     companion object {

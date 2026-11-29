@@ -10,7 +10,7 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
  */
 internal class KtormConcurrentAssignmentIT : StringSpec() {
 
-    // Transactions as in the application: Ktorm's connectWithSpringSupport and the proxied KtormUnitOfWork
+    // Transactions as in the application: Ktorm's connectWithSpringSupport and AtomicTransactionOperator
     private val context = AnnotationConfigApplicationContext(KtormTransactionTestConfig::class.java)
 
     init {

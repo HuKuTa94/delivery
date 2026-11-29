@@ -5,10 +5,8 @@ import github.com.hukuta94.delivery.bootstrap.infrastructure.orm.AtomicOperatorC
 import github.com.hukuta94.delivery.core.application.event.EventDeserializer
 import github.com.hukuta94.delivery.core.application.event.EventPublisher
 import github.com.hukuta94.delivery.core.application.event.EventSerializer
-import github.com.hukuta94.delivery.core.application.port.repository.UnitOfWorkPort
 import github.com.hukuta94.delivery.infrastructure.orm.commons.InboxEventMessageRelayJob
 import github.com.hukuta94.delivery.infrastructure.orm.commons.OutboxEventMessageRelayJob
-import github.com.hukuta94.delivery.infrastructure.orm.spring.repository.SpringJpaUnitOfWorkAdapter
 import github.com.hukuta94.delivery.infrastructure.orm.spring.repository.domain.CourierJpaRepository
 import github.com.hukuta94.delivery.infrastructure.orm.spring.repository.domain.OrderJpaRepository
 import github.com.hukuta94.delivery.infrastructure.orm.spring.repository.domain.OrmCourierRepositoryAdapter
@@ -58,11 +56,6 @@ open class SpringOrmConfiguration {
     ) = OrmOrderRepositoryAdapter(
         orderJpaRepository = orderJpaRepository,
     )
-
-    @Bean
-    open fun springJpaUnitOfWork(): UnitOfWorkPort {
-        return SpringJpaUnitOfWorkAdapter()
-    }
 
     @Bean
     open fun springJpaOutboxRepository(

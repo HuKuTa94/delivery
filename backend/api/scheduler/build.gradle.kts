@@ -10,4 +10,7 @@ dependencies {
     // frameworks
     implementation(platform(libs.spring.boot.bom))
     implementation(libs.spring.boot.starter)
+
+    // coroutines: the job's thread runs the suspend use case to its end
+    implementation(libs.kotlinx.coroutines.core)
 }

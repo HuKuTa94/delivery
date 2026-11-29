@@ -1,7 +1,6 @@
 package github.com.hukuta94.delivery.infrastructure.orm.spring.repository.domain
 
 import github.com.hukuta94.delivery.core.application.event.EventSerializer
-import github.com.hukuta94.delivery.core.application.port.repository.UnitOfWorkPort
 import github.com.hukuta94.delivery.core.application.usecase.courier.MoveCouriersUseCase
 import github.com.hukuta94.delivery.core.application.usecase.order.AssignCourierToOrderUseCase
 import github.com.hukuta94.delivery.core.domain.aggregate.courier.busyCourier
@@ -11,10 +10,10 @@ import github.com.hukuta94.delivery.core.domain.aggregate.order.createdOrder
 import github.com.hukuta94.delivery.core.domain.common.location
 import github.com.hukuta94.delivery.core.domain.rule.impl.CompleteOrderBusinessRuleImpl
 import github.com.hukuta94.delivery.core.domain.rule.impl.DispatchOrderToCourierBusinessRuleImpl
+import github.com.hukuta94.delivery.infrastructure.orm.commons.AtomicTransactionOperator
 import github.com.hukuta94.delivery.infrastructure.orm.commons.integration.concurrency.StartGate
 import github.com.hukuta94.delivery.infrastructure.orm.commons.integration.concurrency.failuresByType
 import github.com.hukuta94.delivery.infrastructure.orm.spring.integration.SpringJpaIntegrationSpec
-import github.com.hukuta94.delivery.infrastructure.orm.spring.repository.SpringJpaUnitOfWorkAdapter
 import github.com.hukuta94.delivery.infrastructure.orm.spring.repository.event.SpringJpaOutboxEventRepository
 import github.com.hukuta94.delivery.infrastructure.orm.spring.repository.event.SpringJpaOutboxEventRepositoryAdapter
 import io.kotest.assertions.assertSoftly
@@ -22,7 +21,7 @@ import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.maps.shouldBeEmpty
 import io.kotest.matchers.shouldBe
-import org.springframework.aop.support.AopUtils
+import org.springframework.transaction.PlatformTransactionManager
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
@@ -39,23 +38,21 @@ internal class OrmAssignmentAndMovementRaceIT : SpringJpaIntegrationSpec() {
             outboxEventJpaRepository = context.getBean(SpringJpaOutboxEventRepository::class.java),
             eventSerializer = EventSerializer(),
         )
-        // The production adapter, proxied for @Transactional as in the application: one transaction per use case
-        val unitOfWork = context.autowireCapableBeanFactory
-            .initializeBean(SpringJpaUnitOfWorkAdapter(), "unitOfWork") as UnitOfWorkPort
-        check(AopUtils.isAopProxy(unitOfWork)) { "The unit of work must be a transactional proxy" }
+        // The production operator, as in the application: one transaction per use case
+        val atomicOperator = AtomicTransactionOperator(context.getBean(PlatformTransactionManager::class.java))
 
         val assignCouriers = AssignCourierToOrderUseCase(
             orderRepository = orderRepository,
             courierRepository = courierRepository,
             dispatchOrderToCourierBusinessRule = DispatchOrderToCourierBusinessRuleImpl(),
-            unitOfWork = unitOfWork,
+            atomicOperator = atomicOperator,
             outboxEventRepositoryPort = outboxRepository,
         )
         val moveCouriers = MoveCouriersUseCase(
             orderRepository = orderRepository,
             courierRepository = courierRepository,
             completeOrderBusinessRule = CompleteOrderBusinessRuleImpl(),
-            unitOfWork = unitOfWork,
+            atomicOperator = atomicOperator,
             outboxEventRepositoryPort = outboxRepository,
         )
 

@@ -1,7 +1,8 @@
 package github.com.hukuta94.delivery.core.application.usecase.order
 
-import github.com.hukuta94.delivery.core.application.port.repository.UnitOfWorkFake
-import github.com.hukuta94.delivery.core.application.port.repository.UnitOfWorkPort
+import github.com.hukuta94.delivery.core.application.port.AtomicOperationPort
+import github.com.hukuta94.delivery.core.application.port.AtomicOperatorFake
+import github.com.hukuta94.delivery.core.application.port.AtomicOperatorPort
 import github.com.hukuta94.delivery.core.application.port.repository.domain.CourierRepositoryFake
 import github.com.hukuta94.delivery.core.application.port.repository.domain.OrderRepositoryFake
 import github.com.hukuta94.delivery.core.application.port.repository.event.OutboxEventRepositoryFake
@@ -21,6 +22,7 @@ import github.com.hukuta94.delivery.core.domain.common.maxLocation
 import github.com.hukuta94.delivery.core.domain.rule.DispatchOrderToCourierBusinessRule
 import github.com.hukuta94.delivery.core.domain.rule.impl.DispatchOrderToCourierBusinessRuleImpl
 import io.kotest.assertions.assertSoftly
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldBeUnique
@@ -39,11 +41,11 @@ class AssignCourierToOrderUseCaseTest : StringSpec({
     val courierRepository = CourierRepositoryFake()
     val outboxEventRepository = OutboxEventRepositoryFake()
 
-    fun assignUseCase(unitOfWork: UnitOfWorkPort) = AssignCourierToOrderUseCase(
+    fun assignUseCase(atomicOperator: AtomicOperatorPort) = AssignCourierToOrderUseCase(
         orderRepository = orderRepository,
         courierRepository = courierRepository,
         dispatchOrderToCourierBusinessRule = DispatchOrderToCourierBusinessRuleImpl(),
-        unitOfWork = unitOfWork,
+        atomicOperator = atomicOperator,
         outboxEventRepositoryPort = outboxEventRepository,
     )
 
@@ -57,7 +59,7 @@ class AssignCourierToOrderUseCaseTest : StringSpec({
         outboxEventRepository.clear()
     }
 
-    val sut = assignUseCase(UnitOfWorkFake())
+    val sut = assignUseCase(AtomicOperatorFake())
 
     beforeTest { clearRepositories() }
 
@@ -288,7 +290,7 @@ class AssignCourierToOrderUseCaseTest : StringSpec({
             orderRepository = orderRepository,
             courierRepository = courierRepository,
             dispatchOrderToCourierBusinessRule = noSuitableCourier,
-            unitOfWork = UnitOfWorkFake(),
+            atomicOperator = AtomicOperatorFake(),
             outboxEventRepositoryPort = outboxEventRepository,
         )
         orderRepository.add(createdOrder())
@@ -305,19 +307,20 @@ class AssignCourierToOrderUseCaseTest : StringSpec({
         }
     }
 
-    "nothing is dispatched outside the transaction" {
+    "nothing is dispatched when the transaction doesn't start" {
         // Given
-        val transactionNotRunningWork = object : UnitOfWorkPort {
-            override fun executeInTransaction(action: () -> Unit) = Unit
+        val transactionNotStarting = object : AtomicOperatorPort {
+            override suspend fun <OUT> executeAndAwait(block: suspend (AtomicOperationPort) -> OUT): OUT =
+                error("the transaction didn't start")
         }
-        val sutWithoutTransaction = assignUseCase(transactionNotRunningWork)
+        val sutWithoutTransaction = assignUseCase(transactionNotStarting)
         val order = createdOrder()
         val courier = freeCourier()
         orderRepository.add(order)
         courierRepository.add(courier)
 
         // When
-        sutWithoutTransaction()
+        shouldThrow<IllegalStateException> { sutWithoutTransaction() }
 
         // Then
         assertSoftly {

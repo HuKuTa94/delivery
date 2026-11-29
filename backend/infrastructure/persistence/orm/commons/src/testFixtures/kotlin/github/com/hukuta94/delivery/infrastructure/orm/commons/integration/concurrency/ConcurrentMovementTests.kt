@@ -26,6 +26,7 @@ import io.kotest.core.spec.style.stringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.maps.shouldBeEmpty
 import java.util.UUID
+import kotlinx.coroutines.runBlocking
 import kotlin.concurrent.thread
 import kotlin.time.Duration.Companion.seconds
 
@@ -175,21 +176,21 @@ private class ConcurrentMovement(
         orderRepository = adapters.orderRepository,
         courierRepository = adapters.courierRepository,
         dispatchOrderToCourierBusinessRule = DispatchOrderToCourierBusinessRuleImpl(),
-        unitOfWork = adapters.unitOfWork,
+        atomicOperator = adapters.atomicOperator,
         outboxEventRepositoryPort = adapters.outboxEventRepository,
     )
 
     /** [ROUNDS] rounds, each on a clean database, with every mover and the assignment alongside started at once */
-    fun rounds(scenario: MovementScenario): List<MovementRound> {
+    suspend fun rounds(scenario: MovementScenario): List<MovementRound> {
         // The same data on every run, fresh data in every round
         val data = RoundData(adapters)
         // Repeated: a single run reads before the movers commit and never sees the couriers they free
-        val alongside = { repeat(ASSIGNMENTS_ALONGSIDE) { assigner() } }
+        val alongside = suspend { repeat(ASSIGNMENTS_ALONGSIDE) { assigner() } }
             .takeIf { scenario.assignmentAlongside }
         return List(ROUNDS) {
             round(
                 given = { scenario.given(data) },
-                moverRuns = movers.map { mover -> { mover() } },
+                moverRuns = movers.map { mover -> suspend { mover() } },
                 alongside = alongside,
             )
         }
@@ -201,7 +202,7 @@ private class ConcurrentMovement(
      * - another mover runs and commits, then the assignment;
      * - the first mover reads the assigned orders and goes on.
      */
-    fun roundWithChangesBetweenReads(given: () -> Unit): MovementRound {
+    suspend fun roundWithChangesBetweenReads(given: () -> Unit): MovementRound {
         val otherMover = mover(adapters.orderRepository)
         // The others run before getAllAssigned, the second read, on their own thread: not to join this transaction
         val waitingMover = mover(
@@ -210,8 +211,10 @@ private class ConcurrentMovement(
                     var failure: Throwable? = null
                     thread {
                         failure = runCatching {
-                            otherMover()
-                            assigner()
+                            runBlocking {
+                                otherMover()
+                                assigner()
+                            }
                         }.exceptionOrNull()
                     }.join()
                     failure?.let { throw it }
@@ -226,10 +229,10 @@ private class ConcurrentMovement(
         )
     }
 
-    private fun round(
+    private suspend fun round(
         given: () -> Unit,
-        moverRuns: List<() -> Unit>,
-        alongside: (() -> Unit)?,
+        moverRuns: List<suspend () -> Unit>,
+        alongside: (suspend () -> Unit)?,
     ): MovementRound {
         PostgresTestContainer.cleanData()
         given()
@@ -260,7 +263,7 @@ private class ConcurrentMovement(
         orderRepository = orderRepository,
         courierRepository = adapters.courierRepository,
         completeOrderBusinessRule = CompleteOrderBusinessRuleImpl(),
-        unitOfWork = adapters.unitOfWork,
+        atomicOperator = adapters.atomicOperator,
         outboxEventRepositoryPort = adapters.outboxEventRepository,
     )
 }

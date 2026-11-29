@@ -18,6 +18,7 @@ import io.kotest.core.spec.style.stringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.maps.shouldBeEmpty
 import java.util.UUID
+import kotlinx.coroutines.runBlocking
 import kotlin.concurrent.thread
 import kotlin.time.Duration.Companion.seconds
 
@@ -161,14 +162,14 @@ private class ConcurrentAssignment(
     private val assigners = List(ASSIGNERS) { assigner(adapters.courierRepository) }
 
     /** [ROUNDS] rounds, each on a clean database, with every assigner and the change alongside started at once */
-    fun rounds(scenario: Scenario): List<Round> {
+    suspend fun rounds(scenario: Scenario): List<Round> {
         // The same data on every run, fresh data in every round
         val data = RoundData(adapters)
-        val alongside = scenario.alongside?.let { change -> { change(data) } }
+        val alongside = scenario.alongside?.let { change -> suspend { change(data) } }
         return List(ROUNDS) {
             round(
                 given = { scenario.given(data) },
-                assignerRuns = assigners.map { assigner -> { assigner() } },
+                assignerRuns = assigners.map { assigner -> suspend { assigner() } },
                 alongside = alongside,
             )
         }
@@ -180,14 +181,14 @@ private class ConcurrentAssignment(
      * - another one runs and commits;
      * - the first one reads the free couriers and goes on.
      */
-    fun roundWithAssignmentBetweenReads(given: () -> Unit): Round {
+    suspend fun roundWithAssignmentBetweenReads(given: () -> Unit): Round {
         val otherAssigner = assigner(adapters.courierRepository)
         // The other assigner runs before getAllFree, the second read, on its own thread: not to join this transaction
         val waitingAssigner = assigner(
             courierRepository = object : CourierRepositoryPort by adapters.courierRepository {
                 override fun getAllFree(): Collection<Courier> {
                     var failure: Throwable? = null
-                    thread { failure = runCatching { otherAssigner() }.exceptionOrNull() }.join()
+                    thread { failure = runCatching { runBlocking { otherAssigner() } }.exceptionOrNull() }.join()
                     failure?.let { throw it }
                     return adapters.courierRepository.getAllFree()
                 }
@@ -200,10 +201,10 @@ private class ConcurrentAssignment(
         )
     }
 
-    private fun round(
+    private suspend fun round(
         given: () -> Unit,
-        assignerRuns: List<() -> Unit>,
-        alongside: (() -> Unit)?,
+        assignerRuns: List<suspend () -> Unit>,
+        alongside: (suspend () -> Unit)?,
     ): Round {
         PostgresTestContainer.cleanData()
         given()
@@ -236,7 +237,7 @@ private class ConcurrentAssignment(
         orderRepository = adapters.orderRepository,
         courierRepository = courierRepository,
         dispatchOrderToCourierBusinessRule = DispatchOrderToCourierBusinessRuleImpl(),
-        unitOfWork = adapters.unitOfWork,
+        atomicOperator = adapters.atomicOperator,
         outboxEventRepositoryPort = adapters.outboxEventRepository,
     )
 

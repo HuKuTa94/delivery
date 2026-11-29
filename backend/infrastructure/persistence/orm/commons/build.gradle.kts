@@ -34,4 +34,7 @@ dependencies {
     // Kotest test factories shared by the specs of all ORM modules
     testFixturesImplementation(libs.kotest.framework.engine)
     testFixturesImplementation(libs.kotest.assertions.core.jvm)
+
+    // The use cases under test suspend
+    testFixturesImplementation(libs.kotlinx.coroutines.core)
 }

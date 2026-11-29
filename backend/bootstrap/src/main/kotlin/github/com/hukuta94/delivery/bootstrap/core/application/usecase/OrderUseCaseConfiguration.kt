@@ -3,10 +3,10 @@ package github.com.hukuta94.delivery.bootstrap.core.application.usecase
 import github.com.hukuta94.delivery.core.application.usecase.order.AssignCourierToOrderUseCase
 import github.com.hukuta94.delivery.core.application.usecase.order.CreateOrderUseCase
 import github.com.hukuta94.delivery.core.domain.rule.DispatchOrderToCourierBusinessRule
+import github.com.hukuta94.delivery.core.application.port.AtomicOperatorPort
 import github.com.hukuta94.delivery.core.application.port.repository.domain.CourierRepositoryPort
 import github.com.hukuta94.delivery.core.application.port.GetLocationPort
 import github.com.hukuta94.delivery.core.application.port.repository.domain.OrderRepositoryPort
-import github.com.hukuta94.delivery.core.application.port.repository.UnitOfWorkPort
 import github.com.hukuta94.delivery.core.application.port.repository.event.OutboxEventRepositoryPort
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -28,13 +28,13 @@ open class OrderUseCaseConfiguration {
         orderRepository: OrderRepositoryPort,
         courierRepository: CourierRepositoryPort,
         dispatchOrderToCourierBusinessRule: DispatchOrderToCourierBusinessRule,
-        unitOfWork: UnitOfWorkPort,
+        atomicOperator: AtomicOperatorPort,
         outboxEventRepositoryPort: OutboxEventRepositoryPort,
     ) = AssignCourierToOrderUseCase(
         orderRepository = orderRepository,
         courierRepository = courierRepository,
         dispatchOrderToCourierBusinessRule = dispatchOrderToCourierBusinessRule,
-        unitOfWork = unitOfWork,
+        atomicOperator = atomicOperator,
         outboxEventRepositoryPort = outboxEventRepositoryPort,
     )
 }

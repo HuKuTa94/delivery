@@ -1,5 +1,6 @@
 package github.com.hukuta94.delivery.infrastructure.orm.commons.integration.concurrency
 
+import kotlinx.coroutines.runBlocking
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -19,12 +20,13 @@ object StartGate {
     /**
      * Runs [action] on [threads] platform threads at once, the whole run within [timeout]:
      * - returns the outcome of every thread, in thread order;
-     * - an action that threw is a failure, the scenario decides whether it matters.
+     * - an action that threw is a failure, the scenario decides whether it matters;
+     * - the action may suspend: it runs in runBlocking on its thread.
      */
     fun <T> run(
         threads: Int,
         timeout: Duration,
-        action: (thread: Int) -> T,
+        action: suspend (thread: Int) -> T,
     ): List<Result<T>> {
         require(threads > 0) { "threads must be positive: $threads" }
         val deadline = TimeSource.Monotonic.markNow() + timeout
@@ -36,7 +38,7 @@ object StartGate {
                 executor.submit<Result<T>> {
                     ready.countDown()
                     start.await()
-                    runCatching { action(thread) }
+                    runCatching { runBlocking { action(thread) } }
                 }
             }
             if (!ready.await(deadline.remainingMillis(), MILLISECONDS)) {

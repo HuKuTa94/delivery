@@ -24,7 +24,7 @@ backend/             The service: everything that ships in delivery.jar, besides
     kafka/           Kafka producer -> BusProducerPort
     persistence/orm/commons/ Shared DB schema constants, AtomicTransactionOperator (AtomicOperatorPort over the Spring
                              transaction of either ORM), inbox/outbox relay jobs, Postgres Testcontainer fixture
-    persistence/orm/spring/  Spring Data JPA implementation of repository/query/unit-of-work ports
+    persistence/orm/spring/  Spring Data JPA implementation of repository/query ports
     persistence/orm/ktorm/   Ktorm implementation of the same ports
     persistence/in-memory/   In-memory repositories
     persistence/migrations/  Liquibase changelog (db/changelog/db.changelog-master.xml)
@@ -92,7 +92,7 @@ Incoming requests (api adapters) → usecases (commands) → ports (infrastructu
 Conventions:
 - Aggregates extend `Aggregate<ID>`; construction via `companion create(...)` with `internal` constructors; state setters are `private set`.
 - Invariant violations / expected failures are `BusinessError` (sealed `Error` classes) returned as Arrow `Either`, not exceptions.
-- Aggregates collect events via `raiseDomainEvent`; **use cases** pop them (`popDomainEvents()`) and save them through `OutboxEventRepositoryPort` inside `UnitOfWorkPort.executeInTransaction { }`, not in repository adapters.
+- Aggregates collect events via `raiseDomainEvent`; **use cases** pop them (`popDomainEvents()`) and save them through `OutboxEventRepositoryPort` inside `doAtomicallyWith(atomicOperator) { }` (`AtomicOperatorPort`), not in repository adapters.
 
 ## Event flow (inbox / outbox)
 

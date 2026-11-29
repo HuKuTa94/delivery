@@ -4,7 +4,6 @@ import github.com.hukuta94.delivery.bootstrap.core.CoreConfiguration
 import github.com.hukuta94.delivery.bootstrap.infrastructure.InfrastructureConfiguration
 import github.com.hukuta94.delivery.core.application.port.AtomicOperatorPort
 import github.com.hukuta94.delivery.core.application.port.GetLocationPort
-import github.com.hukuta94.delivery.core.application.port.repository.UnitOfWorkPort
 import github.com.hukuta94.delivery.core.application.port.repository.domain.CourierRepositoryPort
 import github.com.hukuta94.delivery.core.application.port.repository.domain.OrderRepositoryPort
 import github.com.hukuta94.delivery.core.application.query.courier.GetAllCouriersQuery
@@ -60,7 +59,6 @@ internal class ApplicationContextIT : StringSpec({
 
     fun ConfigurableApplicationContext.assertSingleBeanPerType() {
         assertSoftly {
-            getBeanNamesForType(UnitOfWorkPort::class.java).size shouldBe 1
             getBeanNamesForType(AtomicOperatorPort::class.java).size shouldBe 1
 
             // Order

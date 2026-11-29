@@ -1,7 +1,8 @@
 package github.com.hukuta94.delivery.core.application.usecase.courier
 
-import github.com.hukuta94.delivery.core.application.port.repository.UnitOfWorkFake
-import github.com.hukuta94.delivery.core.application.port.repository.UnitOfWorkPort
+import github.com.hukuta94.delivery.core.application.port.AtomicOperationPort
+import github.com.hukuta94.delivery.core.application.port.AtomicOperatorFake
+import github.com.hukuta94.delivery.core.application.port.AtomicOperatorPort
 import github.com.hukuta94.delivery.core.application.port.repository.domain.CourierRepositoryFake
 import github.com.hukuta94.delivery.core.application.port.repository.domain.OrderRepositoryFake
 import github.com.hukuta94.delivery.core.application.port.repository.event.OutboxEventRepositoryFake
@@ -21,6 +22,7 @@ import github.com.hukuta94.delivery.core.domain.common.location
 import github.com.hukuta94.delivery.core.domain.common.randomLocation
 import github.com.hukuta94.delivery.core.domain.rule.impl.CompleteOrderBusinessRuleImpl
 import io.kotest.assertions.assertSoftly
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
@@ -40,11 +42,11 @@ class MoveCouriersUseCaseTest : StringSpec({
     val courierRepository = CourierRepositoryFake()
     val outboxEventRepository = OutboxEventRepositoryFake()
 
-    fun moveUseCase(unitOfWork: UnitOfWorkPort) = MoveCouriersUseCase(
+    fun moveUseCase(atomicOperator: AtomicOperatorPort) = MoveCouriersUseCase(
         orderRepository = orderRepository,
         courierRepository = courierRepository,
         completeOrderBusinessRule = CompleteOrderBusinessRuleImpl(),
-        unitOfWork = unitOfWork,
+        atomicOperator = atomicOperator,
         outboxEventRepositoryPort = outboxEventRepository,
     )
 
@@ -58,13 +60,13 @@ class MoveCouriersUseCaseTest : StringSpec({
         outboxEventRepository.clear()
     }
 
-    val sut = moveUseCase(UnitOfWorkFake())
+    val sut = moveUseCase(AtomicOperatorFake())
 
     /**
      * Runs the use case tick by tick, like the scheduler does, until the [order] is completed.
      * Returns the number of ticks it took, or `null` if the order is still not completed after [TICK_LIMIT] ticks.
      */
-    fun ticksUntilCompleted(order: Order): Int? = (1..TICK_LIMIT).firstOrNull {
+    suspend fun ticksUntilCompleted(order: Order): Int? = (1..TICK_LIMIT).firstOrNull {
         sut()
         order.status == OrderStatus.COMPLETED
     }
@@ -362,12 +364,13 @@ class MoveCouriersUseCaseTest : StringSpec({
         }
     }
 
-    "nothing is moved outside the transaction" {
+    "nothing is moved when the transaction doesn't start" {
         // Given
-        val transactionNotRunningWork = object : UnitOfWorkPort {
-            override fun executeInTransaction(action: () -> Unit) = Unit
+        val transactionNotStarting = object : AtomicOperatorPort {
+            override suspend fun <OUT> executeAndAwait(block: suspend (AtomicOperationPort) -> OUT): OUT =
+                error("the transaction didn't start")
         }
-        val sutWithoutTransaction = moveUseCase(transactionNotRunningWork)
+        val sutWithoutTransaction = moveUseCase(transactionNotStarting)
         val courierLocation = location(5, 5)
         val courier = busyCourier(location = courierLocation)
         val order = assignedOrder(
@@ -378,7 +381,7 @@ class MoveCouriersUseCaseTest : StringSpec({
         courierRepository.add(courier)
 
         // When
-        sutWithoutTransaction()
+        shouldThrow<IllegalStateException> { sutWithoutTransaction() }
 
         // Then
         assertSoftly {

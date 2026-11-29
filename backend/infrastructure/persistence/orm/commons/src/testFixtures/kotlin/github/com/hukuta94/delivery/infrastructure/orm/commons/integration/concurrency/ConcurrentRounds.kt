@@ -1,9 +1,8 @@
 package github.com.hukuta94.delivery.infrastructure.orm.commons.integration.concurrency
 
 import github.com.hukuta94.delivery.core.application.event.EventDeserializer
-import github.com.hukuta94.delivery.core.application.event.inoutbox.BoxEventMessage
 import github.com.hukuta94.delivery.core.application.event.inoutbox.BoxEventMessageStatus
-import github.com.hukuta94.delivery.core.application.port.repository.UnitOfWorkPort
+import github.com.hukuta94.delivery.core.application.port.AtomicOperatorPort
 import github.com.hukuta94.delivery.core.application.port.repository.domain.CourierRepositoryPort
 import github.com.hukuta94.delivery.core.application.port.repository.domain.OrderRepositoryPort
 import github.com.hukuta94.delivery.core.application.port.repository.event.BoxEventMessageRelayRepositoryPort
@@ -29,7 +28,7 @@ private val eventDeserializer = EventDeserializer()
 
 /**
  * The adapters of one ORM for [concurrentAssignmentTests] and [concurrentMovementTests]:
- * - [unitOfWork] opens real transactions: a fake one commits every call on its own and hides the race;
+ * - [atomicOperator] opens real transactions: a fake one commits every call on its own and hides the race;
  * - [outboxRelayRepository] reads back what [outboxEventRepository] stores, usually the same adapter.
  */
 class PersistenceAdapters(
@@ -37,7 +36,7 @@ class PersistenceAdapters(
     val courierRepository: CourierRepositoryPort,
     val outboxEventRepository: OutboxEventRepositoryPort,
     val outboxRelayRepository: BoxEventMessageRelayRepositoryPort,
-    val unitOfWork: UnitOfWorkPort,
+    val atomicOperator: AtomicOperatorPort,
 )
 
 /**
@@ -109,11 +108,10 @@ internal class RoundData(
 }
 
 /** The events of [type] in the outbox */
-internal fun <E : DomainEvent> PersistenceAdapters.outboxEvents(type: Class<E>): List<E> {
-    var messages = emptyList<BoxEventMessage>()
+internal suspend fun <E : DomainEvent> PersistenceAdapters.outboxEvents(type: Class<E>): List<E> {
     // The relay adapters read the outbox with row locks, which need a transaction
-    unitOfWork.executeInTransaction {
-        messages = outboxRelayRepository.findMessagesInStatuses(
+    val messages = atomicOperator.executeAndAwait {
+        outboxRelayRepository.findMessagesInStatuses(
             statuses = setOf(BoxEventMessageStatus.TO_BE_PROCESSED),
             batchSize = OUTBOX_READ_LIMIT,
         )
