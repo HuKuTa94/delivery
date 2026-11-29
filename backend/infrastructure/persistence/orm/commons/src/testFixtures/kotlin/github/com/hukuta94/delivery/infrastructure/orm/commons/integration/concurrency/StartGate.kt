@@ -10,16 +10,16 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 /**
- * Start gate for maximum contention on one action: parks every thread on a latch and releases them at once.
- * Races depend on timing, so run it for many rounds. A hang fails with an [AssertionError] after the timeout
- * instead of blocking the build.
+ * Releases threads at once for maximum contention on one action:
+ * - races depend on timing, so run it for many rounds;
+ * - a hang fails with an [AssertionError] after the timeout instead of blocking the build.
  */
 object StartGate {
 
     /**
-     * Runs [action] on [threads] platform threads at the same moment and returns the outcome of every thread in
-     * thread order. An action that threw is a failure here; whether it breaks the scenario is for the scenario to
-     * decide. The whole run must finish within [timeout].
+     * Runs [action] on [threads] platform threads at once, the whole run within [timeout]:
+     * - returns the outcome of every thread, in thread order;
+     * - an action that threw is a failure, the scenario decides whether it matters.
      */
     fun <T> run(
         threads: Int,
@@ -69,10 +69,7 @@ object StartGate {
     private fun TimeMark.remainingMillis(): Long = (-elapsedNow()).inWholeMilliseconds.coerceAtLeast(0)
 }
 
-/**
- * Failed outcomes of [StartGate.run] counted by exception class: an assertion on it shows what failed and how often,
- * not only that something did.
- */
+/** Failed outcomes of [StartGate.run] by exception class: shows what failed and how often */
 fun List<Result<*>>.failuresByType(): Map<String?, Int> = mapNotNull { it.exceptionOrNull() }
     .groupingBy { it::class.qualifiedName }
     .eachCount()

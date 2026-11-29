@@ -28,18 +28,13 @@ import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Order assignment and courier movement run on schedulers of their own, so at the same time. Both read and save
- * couriers and orders with full-row saves and no optimistic locking, so they are safe only while they change
- * different rows: assignment takes free couriers and created orders, movement takes busy couriers and assigned ones.
- * A save of one of them from a stale read shows up as a busy courier without an assigned order, or the other way.
- *
- * Ktorm's `update` writes every row it is given, changed or not, so saving rows of the other job from a stale read
- * overwrites its changes: an assignment that also saved busy couriers broke this test (unlike under JPA).
+ * Assignment and movement at once, as on their own schedulers:
+ * - safe only while they save different rows: free couriers and created orders vs busy couriers and assigned ones;
+ * - Ktorm saves every row it is given, so saving the other job's rows from a stale read overwrites its changes.
  */
 internal class KtormAssignmentAndMovementRaceIT : StringSpec() {
 
     // Transactions as in the application: Ktorm's connectWithSpringSupport and the proxied KtormUnitOfWork
-    // (a fake unit of work would commit every repository call on its own)
     private val context = AnnotationConfigApplicationContext(KtormTransactionTestConfig::class.java)
 
     init {
@@ -70,8 +65,7 @@ internal class KtormAssignmentAndMovementRaceIT : StringSpec() {
             outboxEventRepositoryPort = outboxRepository,
         )
 
-        // Adds couriers one step from their orders, which movement completes and frees, and as many created orders,
-        // which assignment gives to free couriers, then runs both use cases at the same moment
+        // Couriers a step from their orders and as many created orders, then both use cases at once
         fun round(): Round {
             val deliveries = List(COURIERS_PER_ROUND) {
                 val courier = busyCourier(location = location(5, 5))

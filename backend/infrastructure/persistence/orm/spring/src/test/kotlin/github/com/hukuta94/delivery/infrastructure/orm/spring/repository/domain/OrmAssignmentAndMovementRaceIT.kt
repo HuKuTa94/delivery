@@ -27,14 +27,9 @@ import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Order assignment and courier movement run on schedulers of their own, so at the same time. Both read and save
- * couriers and orders with full-row saves and no optimistic locking, so they are safe only while they change
- * different rows: assignment takes free couriers and created orders, movement takes busy couriers and assigned ones.
- * A save of one of them from a stale read shows up as a busy courier without an assigned order, or the other way.
- *
- * JPA writes only the entities a transaction changed (dirty checking against what it read), so saving rows of the
- * other job unchanged is harmless here: it takes a job that changes them. Ktorm writes every row it is given,
- * see KtormAssignmentAndMovementRaceIT.
+ * Assignment and movement at once, as on their own schedulers:
+ * - safe only while they save different rows: free couriers and created orders vs busy couriers and assigned ones;
+ * - JPA writes only changed entities, so saving the other job's rows unchanged is harmless (unlike Ktorm).
  */
 internal class OrmAssignmentAndMovementRaceIT : SpringJpaIntegrationSpec() {
     init {
@@ -44,8 +39,7 @@ internal class OrmAssignmentAndMovementRaceIT : SpringJpaIntegrationSpec() {
             outboxEventJpaRepository = context.getBean(SpringJpaOutboxEventRepository::class.java),
             eventSerializer = EventSerializer(),
         )
-        // The production adapter, proxied by the context as in the application: its @Transactional makes each use
-        // case run one transaction (a fake unit of work would commit every repository call on its own)
+        // The production adapter, proxied for @Transactional as in the application: one transaction per use case
         val unitOfWork = context.autowireCapableBeanFactory
             .initializeBean(SpringJpaUnitOfWorkAdapter(), "unitOfWork") as UnitOfWorkPort
         check(AopUtils.isAopProxy(unitOfWork)) { "The unit of work must be a transactional proxy" }
@@ -65,8 +59,7 @@ internal class OrmAssignmentAndMovementRaceIT : SpringJpaIntegrationSpec() {
             outboxEventRepositoryPort = outboxRepository,
         )
 
-        // Adds couriers one step from their orders, which movement completes and frees, and as many created orders,
-        // which assignment gives to free couriers, then runs both use cases at the same moment
+        // Couriers a step from their orders and as many created orders, then both use cases at once
         fun round(): Round {
             val deliveries = List(COURIERS_PER_ROUND) {
                 val courier = busyCourier(location = location(5, 5))
