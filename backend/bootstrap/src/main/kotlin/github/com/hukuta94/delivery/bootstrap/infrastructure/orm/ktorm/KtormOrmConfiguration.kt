@@ -1,6 +1,7 @@
 package github.com.hukuta94.delivery.bootstrap.infrastructure.orm.ktorm
 
 import github.com.hukuta94.delivery.bootstrap.infrastructure.RelayProperties
+import github.com.hukuta94.delivery.bootstrap.infrastructure.orm.AtomicOperatorConfiguration
 import github.com.hukuta94.delivery.core.application.event.EventDeserializer
 import github.com.hukuta94.delivery.core.application.event.EventPublisher
 import github.com.hukuta94.delivery.core.application.event.EventSerializer
@@ -25,6 +26,7 @@ import org.ktorm.support.postgresql.PostgreSqlDialect
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.context.annotation.Import
 import org.springframework.transaction.PlatformTransactionManager
 import javax.sql.DataSource
 
@@ -34,6 +36,7 @@ import javax.sql.DataSource
     name = ["orm"],
     havingValue = "ktorm",
 )
+@Import(AtomicOperatorConfiguration::class)
 open class KtormOrmConfiguration {
 
     @Bean

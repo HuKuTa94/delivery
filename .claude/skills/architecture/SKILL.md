@@ -22,7 +22,8 @@ backend/             The service: everything that ships in delivery.jar, besides
   infrastructure/    Secondary (driven / output) adapters
     grpc/            GeoService gRPC client -> GetLocationPort
     kafka/           Kafka producer -> BusProducerPort
-    persistence/orm/commons/ Shared DB schema constants, inbox/outbox relay jobs, Postgres Testcontainer fixture
+    persistence/orm/commons/ Shared DB schema constants, AtomicTransactionOperator (AtomicOperatorPort over the Spring
+                             transaction of either ORM), inbox/outbox relay jobs, Postgres Testcontainer fixture
     persistence/orm/spring/  Spring Data JPA implementation of repository/query/unit-of-work ports
     persistence/orm/ktorm/   Ktorm implementation of the same ports
     persistence/in-memory/   In-memory repositories
