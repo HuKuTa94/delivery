@@ -22,7 +22,8 @@ import javax.sql.DataSource
 @EnableTransactionManagement
 open class KtormTransactionTestConfig {
 
-    @Bean
+    // The pool of all specs: closing a context must not close it
+    @Bean(destroyMethod = "")
     open fun dataSource(): DataSource = PostgresTestContainer.dataSource
 
     @Bean

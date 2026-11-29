@@ -1,5 +1,6 @@
 package github.com.hukuta94.delivery.infrastructure.orm.commons.integration
 
+import com.zaxxer.hikari.HikariDataSource
 import github.com.hukuta94.delivery.infrastructure.orm.commons.CourierStatuses
 import github.com.hukuta94.delivery.infrastructure.orm.commons.CourierTransports
 import github.com.hukuta94.delivery.infrastructure.orm.commons.MessageStatuses
@@ -10,7 +11,6 @@ import liquibase.Liquibase
 import liquibase.database.DatabaseFactory
 import liquibase.database.jvm.JdbcConnection
 import liquibase.resource.ClassLoaderResourceAccessor
-import org.postgresql.ds.PGSimpleDataSource
 import org.testcontainers.containers.PostgreSQLContainer
 import java.sql.Connection
 import java.sql.DriverManager
@@ -47,9 +47,11 @@ object PostgresTestContainer {
         }
     }
 
-    val dataSource: DataSource = PGSimpleDataSource().apply {
-        setUrl(container.jdbcUrl)
-        user = container.username
+    // Pooled: a connection per statement ran OS out of ports (TIME_WAIT)
+    // Shared by all specs: a Spring context holding it must not close it
+    val dataSource: DataSource = HikariDataSource().apply {
+        jdbcUrl = container.jdbcUrl
+        username = container.username
         password = container.password
     }
 

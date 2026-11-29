@@ -16,6 +16,7 @@ spring-boot = "3.5.5"
 
 liquibase = "4.8.0"
 postgresql = "42.3.1"
+hikaricp = "6.3.2"
 
 protobuf = "4.32.0"
 protobuf-plugin = "0.10.1"
@@ -90,6 +91,9 @@ liquibase-core = { module = "org.liquibase:liquibase-core", version.ref = "liqui
 
 # PostgreSQL
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
+
+# HikariCP
+hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikaricp" }
 
 # Protobuf
 protobuf-kotlin = { module = "com.google.protobuf:protobuf-kotlin", version.ref = "protobuf" }

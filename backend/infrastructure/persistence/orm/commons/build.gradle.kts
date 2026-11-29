@@ -28,6 +28,9 @@ dependencies {
     testFixturesApi(libs.liquibase.core)
     testFixturesApi(project(":backend:infrastructure:persistence:migrations"))
 
+    // The pool of the test data source
+    testFixturesImplementation(libs.hikaricp)
+
     // Kotest test factories shared by the specs of all ORM modules
     testFixturesImplementation(libs.kotest.framework.engine)
     testFixturesImplementation(libs.kotest.assertions.core.jvm)
