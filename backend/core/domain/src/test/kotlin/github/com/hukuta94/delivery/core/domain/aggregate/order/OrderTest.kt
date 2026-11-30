@@ -4,11 +4,9 @@ import github.com.hukuta94.delivery.core.domain.aggregate.courier.freeCourier
 import github.com.hukuta94.delivery.core.domain.common.randomLocation
 import io.kotest.assertions.assertSoftly
 import io.kotest.core.spec.style.StringSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
-import io.kotest.property.Arb
-import io.kotest.property.arbitrary.of
-import io.kotest.property.checkAll
 import java.util.*
 
 class OrderTest : StringSpec({
@@ -31,7 +29,7 @@ class OrderTest : StringSpec({
         }
     }
 
-    "order status is changed when courier is assigned" {
+    "created order can be assigned to courier" {
         // Given
         val order = createdOrder()
         val courier = freeCourier()
@@ -46,27 +44,36 @@ class OrderTest : StringSpec({
         }
     }
 
-    "order can not be reassigned to other courier" {
+    "assigned order can not be reassigned to other courier" {
         // Given
+        val order = assignedOrder()
         val otherCourier = freeCourier()
-        val notReassignableOrders = listOf(
-            assignedOrder(),
-            completedOrder(),
-        )
 
-        checkAll(
-            iterations = notReassignableOrders.size,
-            Arb.of(notReassignableOrders)
-        ) { order ->
-            // When
-            order.assignCourier(otherCourier)
+        // When
+        order.assignCourier(otherCourier)
 
-            // Then
-            order.courierId shouldNotBe otherCourier.id
+        // Then
+        order.courierId shouldNotBe otherCourier.id
+    }
+
+    "completed order can not be assigned to courier" {
+        // Given
+        val order = completedOrder().apply {
+            popDomainEvents() // drop the fixture's events
+        }
+        val courier = freeCourier()
+
+        // When
+        order.assignCourier(courier)
+
+        // Then
+        assertSoftly {
+            order.status shouldBe OrderStatus.COMPLETED
+            order.popDomainEvents().shouldBeEmpty()
         }
     }
 
-    "order can be completed when courier is assigned" {
+    "assigned order can be completed" {
         // Given
         val order = assignedOrder()
 
@@ -77,7 +84,7 @@ class OrderTest : StringSpec({
         order.status shouldBe OrderStatus.COMPLETED
     }
 
-    "order can not be completed when courier is not assigned" {
+    "created order can not be completed" {
         // Given
         val order = createdOrder()
 
@@ -85,7 +92,26 @@ class OrderTest : StringSpec({
         order.complete()
 
         // Then
-        order.status shouldNotBe OrderStatus.COMPLETED
+        assertSoftly {
+            order.status shouldBe OrderStatus.CREATED
+            order.popDomainEvents().shouldBeEmpty()
+        }
+    }
+
+    "completed order can not be completed again" {
+        // Given
+        val order = completedOrder().apply {
+            popDomainEvents() // drop the fixture's events
+        }
+
+        // When
+        order.complete()
+
+        // Then
+        assertSoftly {
+            order.status shouldBe OrderStatus.COMPLETED
+            order.popDomainEvents().shouldBeEmpty()
+        }
     }
 
     "raise order assigned domain event when order is assigned courier" {

@@ -16,6 +16,7 @@ class Order internal constructor(
     var courierId: UUID? = null
         private set
 
+    // TODO add Either as return type
     fun assignCourier(courier: Courier) {
         if (status != OrderStatus.CREATED) {
             return
@@ -26,13 +27,12 @@ class Order internal constructor(
         raiseDomainEvent(OrderAssignedEvent(id, courier.id))
     }
 
+    // TODO add Either as return type
     fun complete() {
-        if (courierId == null) {
-            return
+        if (status == OrderStatus.ASSIGNED) {
+            status = OrderStatus.COMPLETED
+            raiseDomainEvent(OrderCompletedEvent(id))
         }
-
-        status = OrderStatus.COMPLETED
-        raiseDomainEvent(OrderCompletedEvent(id))
     }
 
     companion object {
