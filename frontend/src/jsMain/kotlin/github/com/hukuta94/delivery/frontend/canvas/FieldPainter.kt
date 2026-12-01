@@ -10,9 +10,10 @@ import org.w3c.dom.HTMLCanvasElement
 import kotlin.math.PI
 
 /**
- * Draws a frame of the [state] on the [canvas] on every animation frame of the browser: the grid of the field, the
- * orders as squares and the couriers as circles over them, a busy courier in another color than a free one.
- * It only reads the state.
+ * Draws the [state] on the [canvas] every animation frame, read-only:
+ * - the grid
+ * - orders as squares
+ * - couriers as circles over them, busy and free in different colors
  */
 class FieldPainter(
     private val canvas: HTMLCanvasElement,
@@ -24,9 +25,7 @@ class FieldPainter(
         window.requestAnimationFrame(::drawFrame)
     }
 
-    /**
-     * Draws the frame at [now], the time of the page clock the browser passes to every frame.
-     */
+    /** [now]: page clock time the browser passes to the frame. */
     private fun drawFrame(now: Double) {
         val width = canvas.width.toDouble()
         val height = canvas.height.toDouble()
@@ -106,15 +105,10 @@ class FieldPainter(
         private const val FREE_COURIER_COLOR = "#2e7d32"
         private const val BUSY_COURIER_COLOR = "#ef6c00"
 
-        /**
-         * Share of a cell the side of an order's square takes.
-         */
+        /** Order square side, share of a cell. */
         private const val ORDER_SIZE = 0.7
 
-        /**
-         * Share of a cell the radius of a courier's circle takes: the circle is smaller than the square of an order, so
-         * the order stays visible under the courier that delivers it.
-         */
+        /** Courier circle radius, share of a cell: smaller than an order, so the order stays visible under it. */
         private const val COURIER_RADIUS = 0.25
     }
 }

@@ -12,8 +12,8 @@ import kotlin.js.Promise
 private const val BUSY_STATUS = "BUSY"
 
 /**
- * The HTTP API of delivery on the origin of the page, which proxies `/api/` to the app.
- * A request fails when the API is unreachable or answers with an error status.
+ * HTTP API of the app, proxied via `/api/` of the page origin.
+ * A request fails if the API is unreachable or answers with an error status.
  */
 object DeliveryApi {
     fun field(): Promise<Field> = getJson<FieldDto>("/api/v1/field/")
@@ -29,10 +29,7 @@ object DeliveryApi {
             orders.map(OrderDto::toOrder)
         }
 
-    /**
-     * Asks the app to create an order. The app accepts it at once and creates it a moment later, so the order shows
-     * up on the field with a poll after that.
-     */
+    /** The app creates the order asynchronously, it shows up with a later poll. */
     fun createOrder(): Promise<Unit> = send(
         method = "POST",
         path = "/api/v1/orders/",
@@ -72,9 +69,7 @@ private external interface CourierDto {
     val id: String
     val location: LocationDto
 
-    /**
-     * `FREE` or `BUSY`.
-     */
+    /** `FREE` or `BUSY`. */
     val status: String
 }
 

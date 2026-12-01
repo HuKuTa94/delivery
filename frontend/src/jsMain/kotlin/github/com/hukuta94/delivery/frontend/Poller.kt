@@ -6,18 +6,28 @@ import kotlinx.browser.window
 import kotlin.js.Promise
 
 /**
- * Polls the active orders and then the couriers into the [state]. A failed request leaves its part of the state as it
- * was. A poll is skipped while the previous one still waits for the API, so a slow API doesn't pile requests up.
- *
- * The orders go first: the app completes an order as its courier steps onto its location, so the couriers read after
- * the orders always have the courier of a completed order there, or on its way there on the field. Read the other way
- * round, the couriers could have the courier gone on from the order before the orders have it completed, and the
- * order would wait on the field for a courier that already passed it.
+ * Polls the active orders, then the couriers, into the [state] every [intervalMs]:
+ * - a failed request keeps its part of the state
+ * - a poll is skipped while the previous one waits, so a slow API doesn't pile requests up
+ * - orders first: then the courier of a completed order is always at it or on its way;
+ *   the other way round, the order could wait for a courier already gone
  */
-class Poller(private val state: FieldState) {
+class Poller(
+    private val state: FieldState,
+    private val intervalMs: Int,
+) {
     private var waiting = false
 
-    fun poll() {
+    /** Polls at once, then every [intervalMs]. */
+    fun start() {
+        poll()
+        window.setInterval(
+            handler = ::poll,
+            timeout = intervalMs,
+        )
+    }
+
+    private fun poll() {
         if (waiting) return
         waiting = true
         pollOrders()

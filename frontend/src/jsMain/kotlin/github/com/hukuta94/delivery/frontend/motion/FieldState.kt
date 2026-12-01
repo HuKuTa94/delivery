@@ -6,21 +6,22 @@ import github.com.hukuta94.delivery.frontend.model.Order
 import github.com.hukuta94.delivery.frontend.model.Position
 
 /**
- * The couriers and the orders on the [field] as the polls found them, by id. The polls write it, the drawing reads its
- * frames. Times are in ms of the page clock (`performance.now()`).
+ * Polled couriers and orders on the [field], by id:
+ * - the polls write it, the painter reads its frames
+ * - times are ms of `performance.now()`
  */
 class FieldState(val field: Field) {
     private var couriers: Map<String, CourierMotion> = emptyMap()
     private var activeOrders: Map<String, Order> = emptyMap()
 
-    /**
-     * The orders the polls no longer find active while a courier may still be on its way to them, by id.
-     */
+    /** Orders no longer active that a courier may still be heading to, by id. */
     private var completedOrders: Map<String, CompletedOrder> = emptyMap()
 
     /**
-     * Puts the couriers new to the [polled] ones where they stand, moves the known ones on to where the poll found
-     * them (see [CourierMotion.afterPoll]) and removes the ones the poll misses.
+     * Applies the [polled] couriers:
+     * - new ones stand at their location
+     * - known ones move on, see [CourierMotion.afterPoll]
+     * - missing ones are removed
      */
     fun updateCouriers(
         polled: List<Courier>,
@@ -38,10 +39,9 @@ class FieldState(val field: Field) {
     }
 
     /**
-     * Makes the [polled] orders the active ones, and an active order they miss a completed one. The app completes an
-     * order as its courier steps onto it, but on the field the courier gets there only by the end of its move. So
-     * a completed order is drawn until a courier has been at its location, or for [COMPLETED_ORDER_MOVES] moves when
-     * none gets there, e.g. as the couriers are not polled.
+     * Makes the [polled] orders active, and the active ones they miss completed. A completed order is drawn:
+     * - until a courier reaches it: the app completes it on the step, the drawn courier arrives by the move's end
+     * - at most [COMPLETED_ORDER_MOVES] moves, e.g. while the couriers are not polled
      */
     fun updateOrders(
         polled: List<Order>,
@@ -59,10 +59,7 @@ class FieldState(val field: Field) {
         dropDeliveredOrders(now)
     }
 
-    /**
-     * What is drawn at [now]: the active orders, the completed ones a courier is still on its way to, and the couriers
-     * where they are on their way.
-     */
+    /** What to draw at [now]: active orders, completed ones still awaiting a courier, couriers on their way. */
     fun frameAt(now: Double) = Frame(
         orders = activeOrders.values + completedOrders.values
             .filter { isAwaitingCourier(it, now) }
@@ -100,24 +97,22 @@ class FieldState(val field: Field) {
 
     private companion object {
         /**
-         * The polls read the orders and the couriers at different moments, so the courier of a completed order may be
-         * polled at its location a poll later, and then takes a move to get there: three moves leave one to spare.
+         * Why 3:
+         * - the courier of a completed order may be polled at it a poll later
+         * - then it takes a move to get there
+         * - the third move is spare
          */
         const val COMPLETED_ORDER_MOVES = 3
     }
 }
 
-/**
- * The orders and the couriers to draw at a moment.
- */
+/** Orders and couriers to draw at a moment. */
 data class Frame(
     val orders: List<Order>,
     val couriers: List<DrawnCourier>,
 )
 
-/**
- * A courier at the [position] it is drawn at, in the color of a [busy] or a free one.
- */
+/** Courier drawn at the [position], colored as [busy] or free. */
 data class DrawnCourier(
     val position: Position,
     val busy: Boolean,

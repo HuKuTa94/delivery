@@ -8,8 +8,8 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 /**
- * Smoke tests of the running UI: nginx serves the page and passes the requests of the API to the app.
- * They run with `smokeTest` against a stand, never with `test`.
+ * Smoke tests of the running UI: nginx serves the page and proxies the API to the app.
+ * Run by `smokeTest` against a stand, never by `test`.
  */
 class FrontendSmokeTest {
 
@@ -68,9 +68,7 @@ class FrontendSmokeTest {
     }
 }
 
-/**
- * The global `fetch` of Node: the tests run outside of a browser, so there is no `window` to take it from.
- */
+/** Global `fetch` of Node: no `window` outside a browser. */
 private external fun fetch(
     input: String,
     init: RequestInit,
@@ -85,8 +83,8 @@ private fun send(
 )
 
 /**
- * The origin of the running UI, which `smokeTest` passes from `-PuiUrl`.
- * Read at a test run, not at the load of the tests: `test` loads this file too and doesn't set it.
+ * Origin of the running UI, passed by `smokeTest` from `-PuiUrl`.
+ * Read per test run, not on load: `test` loads this file too, without it.
  */
 private fun uiUrl(): String = js("process.env.DELIVERY_UI_URL")
     .unsafeCast<String?>()

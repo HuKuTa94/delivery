@@ -4,14 +4,11 @@ import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootExtension
 
 plugins {
-    // By id only: build-logic already puts the Kotlin Gradle plugin of the catalog's version on the classpath, and
-    // Gradle refuses a version for a plugin on the classpath
+    // By id only: build-logic already has the plugin on the classpath, Gradle refuses a version for it
     id(libs.plugins.kotlin.multiplatform.get().pluginId)
 }
 
-// Kotlin/JS installs the npm packages of the build (webpack, the test runner) for the root project and keeps their
-// lock file in kotlin-js-store/ of the root by default. The page is the only JS of the build, so its yarn.lock is kept
-// here, next to this script
+// yarn.lock here instead of kotlin-js-store/ of the root: the page is the only JS of the build
 rootProject.plugins.withType<YarnPlugin> {
     rootProject.the<YarnRootExtension>().lockFileDirectoryProperty.set(layout.projectDirectory)
 }
@@ -20,8 +17,7 @@ kotlin {
     js {
         browser {
             commonWebpackConfig {
-                // jsBrowserDevelopmentRun serves the page on http://localhost:8087 and proxies /api/ to the app on
-                // :8080, as nginx of the stands does on :8086, so the page and the API share one origin there too
+                // jsBrowserDevelopmentRun on :8087 proxies /api/ to the app on :8080, as nginx of the stands on :8086
                 devServer = (devServer ?: KotlinWebpackConfig.DevServer()).apply {
                     port = 8087
                     proxy = mutableListOf(
@@ -32,14 +28,13 @@ kotlin {
                     )
                 }
             }
-            // The tests run in Node (jsNodeTest), so the build needs no browser
+            // Tests run in Node (jsNodeTest), no browser needed
             testTask {
                 enabled = false
             }
         }
         nodejs {
-            // Smoke tests of the running UI, the package `smoke` of the tests: a test run of their own,
-            // jsNodeSmokeTest, which only `smokeTest` runs, as it is not a part of `check`
+            // Smoke tests (package `smoke`): own run jsNodeSmokeTest, only via `smokeTest`, not in `check`
             testRuns.create("smoke") {
                 executionTask.configure {
                     filter.includeTestsMatching("*.smoke.*")
@@ -50,7 +45,7 @@ kotlin {
                     useMocha {
                         timeout = "5s"
                     }
-                    // The UI under test changes outside of this build, so a previous result never applies
+                    // The UI under test changes outside the build: never up to date
                     outputs.upToDateWhen { false }
                 }
             }
@@ -65,7 +60,7 @@ kotlin {
     }
 }
 
-// The common detekt sources are main/test/testFixtures only
+// Common detekt sources are main/test/testFixtures only
 detekt {
     source.from(
         "src/jsMain/kotlin",
@@ -74,9 +69,8 @@ detekt {
 }
 
 tasks {
-    // Unit tests of the repo run as `test`: `make test` runs `test --rerun`, while `make run` and the suites build with
-    // `-x test`. Kotlin/JS runs the tests as jsNodeTest of `check` instead, so here `test` runs them, and excluding
-    // `test` leaves them out of `check`
+    // `test` runs jsNodeTest, as `make test` (`test --rerun`), `make run` and the suites (`-x test`) expect;
+    // excluding `test` also leaves jsNodeTest out of `check`
     val test = register("test") {
         group = "verification"
         description = "Runs the unit tests of the UI in Node."
@@ -86,9 +80,9 @@ tasks {
     val testExcluded = test.name in gradle.startParameter.excludedTaskNames
     named<KotlinJsTest>("jsNodeTest") {
         onlyIf("`test` is not excluded") { !testExcluded }
-        // The smoke tests need a running UI, so they are left out of `test` and run with `smokeTest`
+        // Smoke tests need a running UI: only in `smokeTest`
         filter.excludeTestsMatching("*.smoke.*")
-        // --rerun of `test` doesn't reach the tasks `test` depends on, so the tests run again on every call
+        // --rerun of `test` doesn't reach jsNodeTest: rerun on every call
         outputs.upToDateWhen { false }
     }
 

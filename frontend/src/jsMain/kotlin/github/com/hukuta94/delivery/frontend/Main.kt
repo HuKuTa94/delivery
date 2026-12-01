@@ -2,15 +2,14 @@ package github.com.hukuta94.delivery.frontend
 
 import github.com.hukuta94.delivery.frontend.api.DeliveryApi
 import github.com.hukuta94.delivery.frontend.canvas.FieldPainter
+import github.com.hukuta94.delivery.frontend.model.Field
 import github.com.hukuta94.delivery.frontend.motion.FieldState
 import kotlinx.browser.document
 import kotlinx.browser.window
 import org.w3c.dom.HTMLButtonElement
 import org.w3c.dom.HTMLCanvasElement
 
-/**
- * Delay between two polls of the API, and between two attempts to load the field.
- */
+/** Poll interval and retry delay of the field load. */
 private const val POLL_INTERVAL_MS = 500
 
 private const val CANVAS_ID = "field"
@@ -24,43 +23,47 @@ fun main() {
         }
 
     val canvas = document.getElementById(CANVAS_ID).unsafeCast<HTMLCanvasElement>()
-    showField(canvas)
+    loadField { field ->
+        showField(
+            canvas = canvas,
+            field = field,
+        )
+    }
 }
 
-/**
- * Asks the app to create an order on every click, with no wait for the field: the order shows up on the field once
- * it is loaded. A failed request is only logged, the button stays for the next click.
- */
+/** Creates an order per click, without waiting for the field; a failure is only logged. */
 private fun createOrder() {
     DeliveryApi.createOrder().catch { error ->
         console.error("Order is not created", error)
     }
 }
 
-/**
- * Loads the field, again and again until the API answers, then polls the couriers and orders on it and draws them.
- */
-private fun showField(canvas: HTMLCanvasElement) {
+/** Loads the field, retrying until the API answers. */
+private fun loadField(onLoaded: (Field) -> Unit) {
     DeliveryApi.field().then(
-        onFulfilled = { field ->
-            val state = FieldState(field)
-            val poller = Poller(state)
-            poller.poll()
-            window.setInterval(
-                handler = { poller.poll() },
-                timeout = POLL_INTERVAL_MS,
-            )
-            FieldPainter(
-                canvas = canvas,
-                state = state,
-            ).start()
-        },
+        onFulfilled = onLoaded,
         onRejected = { error ->
             console.error("Field is not loaded, retrying", error)
             window.setTimeout(
-                handler = { showField(canvas) },
+                handler = { loadField(onLoaded) },
                 timeout = POLL_INTERVAL_MS,
             )
         },
     )
+}
+
+/** Polls and draws the couriers and orders on the [field]. */
+private fun showField(
+    canvas: HTMLCanvasElement,
+    field: Field,
+) {
+    val state = FieldState(field)
+    Poller(
+        state = state,
+        intervalMs = POLL_INTERVAL_MS,
+    ).start()
+    FieldPainter(
+        canvas = canvas,
+        state = state,
+    ).start()
 }
