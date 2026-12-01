@@ -5,9 +5,9 @@ import github.com.hukuta94.delivery.frontend.model.Field
 import github.com.hukuta94.delivery.frontend.model.Location
 import github.com.hukuta94.delivery.frontend.model.Order
 import kotlinx.browser.window
+import kotlinx.coroutines.await
 import org.w3c.fetch.RequestInit
 import org.w3c.fetch.Response
-import kotlin.js.Promise
 
 private const val BUSY_STATUS = "BUSY"
 
@@ -16,41 +16,38 @@ private const val BUSY_STATUS = "BUSY"
  * A request fails if the API is unreachable or answers with an error status.
  */
 object DeliveryApi {
-    fun field(): Promise<Field> = getJson<FieldDto>("/api/v1/field/")
-        .then(FieldDto::toField)
+    suspend fun field(): Field = getJson<FieldDto>("/api/v1/field/").toField()
 
-    fun couriers(): Promise<List<Courier>> = getJson<Array<CourierDto>>("/api/v1/couriers/all/")
-        .then { couriers ->
-            couriers.map(CourierDto::toCourier)
-        }
+    suspend fun couriers(): List<Courier> = getJson<Array<CourierDto>>("/api/v1/couriers/all/")
+        .map(CourierDto::toCourier)
 
-    fun activeOrders(): Promise<List<Order>> = getJson<Array<OrderDto>>("/api/v1/orders/active/")
-        .then { orders ->
-            orders.map(OrderDto::toOrder)
-        }
+    suspend fun activeOrders(): List<Order> = getJson<Array<OrderDto>>("/api/v1/orders/active/")
+        .map(OrderDto::toOrder)
 
     /** The app creates the order asynchronously, it shows up with a later poll. */
-    fun createOrder(): Promise<Unit> = send(
-        method = "POST",
-        path = "/api/v1/orders/",
-    ).then { }
+    suspend fun createOrder() {
+        send(
+            method = "POST",
+            path = "/api/v1/orders/",
+        )
+    }
 
-    private fun <T> getJson(path: String): Promise<T> = send(
+    private suspend fun <T> getJson(path: String): T = send(
         method = "GET",
         path = path,
     )
-        .then { response -> response.json() }
-        .then { json -> json.unsafeCast<T>() }
+        .json()
+        .await()
+        .unsafeCast<T>()
 
-    private fun send(
+    private suspend fun send(
         method: String,
         path: String,
-    ): Promise<Response> = window
-        .fetch(path, RequestInit(method = method))
-        .then { response ->
-            check(response.ok) { "$method $path answered ${response.status}" }
-            response
-        }
+    ): Response {
+        val response = window.fetch(path, RequestInit(method = method)).await()
+        check(response.ok) { "$method $path answered ${response.status}" }
+        return response
+    }
 }
 
 // The JSON of the API responses, read as is. Fields the page doesn't use are left out

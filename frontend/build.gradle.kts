@@ -54,6 +54,9 @@ kotlin {
     }
 
     sourceSets {
+        jsMain.dependencies {
+            implementation(libs.kotlinx.coroutines.core)
+        }
         jsTest.dependencies {
             implementation(libs.kotlin.test)
         }

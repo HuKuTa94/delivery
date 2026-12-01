@@ -5,6 +5,7 @@ import github.com.hukuta94.delivery.frontend.model.toPosition
 import github.com.hukuta94.delivery.frontend.motion.DrawnCourier
 import github.com.hukuta94.delivery.frontend.motion.FieldState
 import kotlinx.browser.window
+import kotlinx.coroutines.awaitAnimationFrame
 import org.w3c.dom.CanvasRenderingContext2D
 import org.w3c.dom.HTMLCanvasElement
 import kotlin.math.PI
@@ -21,8 +22,11 @@ class FieldPainter(
 ) {
     private val context = canvas.getContext("2d").unsafeCast<CanvasRenderingContext2D>()
 
-    fun start() {
-        window.requestAnimationFrame(::drawFrame)
+    /** Draws every animation frame; never returns. */
+    suspend fun run() {
+        while (true) {
+            drawFrame(window.awaitAnimationFrame())
+        }
     }
 
     /** [now]: page clock time the browser passes to the frame. */
@@ -44,7 +48,6 @@ class FieldPainter(
         drawGrid(geometry)
         frame.orders.forEach { order -> drawOrder(geometry, order) }
         frame.couriers.forEach { courier -> drawCourier(geometry, courier) }
-        window.requestAnimationFrame(::drawFrame)
     }
 
     private fun drawGrid(geometry: FieldGeometry) {

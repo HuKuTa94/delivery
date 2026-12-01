@@ -3,57 +3,46 @@ package github.com.hukuta94.delivery.frontend
 import github.com.hukuta94.delivery.frontend.api.DeliveryApi
 import github.com.hukuta94.delivery.frontend.motion.FieldState
 import kotlinx.browser.window
-import kotlin.js.Promise
+import kotlinx.coroutines.delay
+import kotlin.time.Duration
+import kotlin.time.TimeSource
 
 /**
- * Polls the active orders, then the couriers, into the [state] every [intervalMs]:
+ * Polls the active orders, then the couriers, into the [state] every [interval]:
  * - a failed request keeps its part of the state
- * - a poll is skipped while the previous one waits, so a slow API doesn't pile requests up
+ * - a poll slower than the [interval] starts the next one right after it, polls never overlap
  * - orders first: then the courier of a completed order is always at it or on its way;
  *   the other way round, the order could wait for a courier already gone
  */
 class Poller(
     private val state: FieldState,
-    private val intervalMs: Int,
+    private val interval: Duration,
 ) {
-    private var waiting = false
-
-    /** Polls at once, then every [intervalMs]. */
-    fun start() {
-        poll()
-        window.setInterval(
-            handler = ::poll,
-            timeout = intervalMs,
-        )
+    /** Polls at once, then every [interval]; never returns. */
+    suspend fun run() {
+        while (true) {
+            val started = TimeSource.Monotonic.markNow()
+            pollOrders()
+            pollCouriers()
+            delay(interval - started.elapsedNow())
+        }
     }
 
-    private fun poll() {
-        if (waiting) return
-        waiting = true
-        pollOrders()
-            .then { pollCouriers() }
-            .then { waiting = false }
-    }
-
-    private fun pollOrders(): Promise<Unit> = DeliveryApi.activeOrders()
-        .then { orders ->
+    private suspend fun pollOrders() {
+        logFailure("Active orders are not polled") {
             state.updateOrders(
-                polled = orders,
+                polled = DeliveryApi.activeOrders(),
                 now = window.performance.now(),
             )
         }
-        .catch { error ->
-            console.error("Active orders are not polled", error)
-        }
+    }
 
-    private fun pollCouriers(): Promise<Unit> = DeliveryApi.couriers()
-        .then { couriers ->
+    private suspend fun pollCouriers() {
+        logFailure("Couriers are not polled") {
             state.updateCouriers(
-                polled = couriers,
+                polled = DeliveryApi.couriers(),
                 now = window.performance.now(),
             )
         }
-        .catch { error ->
-            console.error("Couriers are not polled", error)
-        }
+    }
 }
