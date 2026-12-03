@@ -6,6 +6,12 @@
 
 package github.com.hukuta94.delivery.core.domain
 
-class FakeDomainEvent : DomainEvent()
+import java.util.UUID
 
-class AnotherFakeDomainEvent : DomainEvent()
+class FakeDomainEvent(
+    override val eventId: UUID = UUID.randomUUID(),
+) : DomainEvent()
+
+class AnotherFakeDomainEvent(
+    override val eventId: UUID = UUID.randomUUID(),
+) : DomainEvent()

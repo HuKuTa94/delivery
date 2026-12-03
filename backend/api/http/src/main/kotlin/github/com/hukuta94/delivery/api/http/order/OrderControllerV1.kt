@@ -22,6 +22,7 @@ class OrderControllerV1(
     @PostMapping("orders/")
     fun createOrder(): ResponseEntity<Unit> {
         val event = BasketConfirmedEvent(
+            eventId = UUID.randomUUID(),
             basketId = UUID.randomUUID(),
             street = "Random street",
         )

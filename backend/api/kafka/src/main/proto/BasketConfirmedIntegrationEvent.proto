@@ -8,6 +8,7 @@ option java_outer_classname = "BasketConfirmedProtos";
 message BasketConfirmedIntegrationEvent {
   string BasketId = 1;
   Address Address = 2;
+  string EventId = 3;
 }
 
 message Address {

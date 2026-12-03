@@ -24,7 +24,13 @@ class BasketKafkaConsumer(
 
         val basketConfirmedEvent = basketConfirmedEventBuilder.build()
 
+        val eventId = message.eventIdHeader() ?: basketConfirmedEvent.eventId.ifBlank {
+            LOG.error("Message with key: ${message.key()} has no event id, rejected")
+            return
+        }
+
         val integrationEvent = BasketConfirmedEvent(
+            eventId = UUID.fromString(eventId),
             basketId = UUID.fromString(basketConfirmedEvent.basketId),
             street = basketConfirmedEvent.address.street,
         )
@@ -34,7 +40,12 @@ class BasketKafkaConsumer(
         LOG.info("Finish handling message with key: ${message.key()}")
     }
 
+    private fun ConsumerRecord<String, String>.eventIdHeader(): String? =
+        headers().lastHeader(EVENT_ID_HEADER)?.value()?.toString(Charsets.UTF_8)
+
     companion object {
+        private const val EVENT_ID_HEADER = "eventId"
+
         private val JSON_PARSER = JsonFormat.parser()
         private val LOG = LoggerFactory.getLogger(BasketKafkaConsumer::class.java)
     }

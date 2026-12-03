@@ -1,7 +1,7 @@
 package github.com.hukuta94.delivery.infrastructure.orm.spring.model.entity.event
 
 import github.com.hukuta94.delivery.core.application.event.EventSerializer
-import github.com.hukuta94.delivery.core.domain.aggregate.order.OrderAssignedEvent
+import github.com.hukuta94.delivery.core.domain.aggregate.order.orderAssignedEvent
 import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -10,7 +10,6 @@ import org.mockito.Mockito.mock
 import org.mockito.kotlin.any
 import org.mockito.kotlin.whenever
 import java.time.LocalDateTime
-import java.util.*
 
 class OutboxJpaEntityTest {
 
@@ -21,10 +20,7 @@ class OutboxJpaEntityTest {
     fun `creates outbox entity from domain event`() {
         // Given
         val serializedDomainEvent = "serialized domain event"
-        val domainEvent = OrderAssignedEvent(
-            orderId = UUID.randomUUID(),
-            courierId = UUID.randomUUID(),
-        )
+        val domainEvent = orderAssignedEvent()
         val eventType = domainEvent::class
         whenever(eventSerializer.serialize(any()))
             .thenReturn(serializedDomainEvent)

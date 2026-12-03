@@ -1,11 +1,10 @@
 package github.com.hukuta94.delivery.core.application.event
 
-import github.com.hukuta94.delivery.core.domain.aggregate.order.OrderAssignedEvent
-import github.com.hukuta94.delivery.core.domain.aggregate.order.OrderCompletedEvent
+import github.com.hukuta94.delivery.core.domain.aggregate.order.orderAssignedEvent
+import github.com.hukuta94.delivery.core.domain.aggregate.order.orderCompletedEvent
 import io.kotest.assertions.assertSoftly
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.string.shouldContain
-import java.util.*
 
 class EventSerializerTest : StringSpec({
 
@@ -13,10 +12,7 @@ class EventSerializerTest : StringSpec({
 
     "serializes order assigned domain event into string" {
         // Given
-        val domainEvent = OrderAssignedEvent(
-            orderId = UUID.randomUUID(),
-            courierId = UUID.randomUUID(),
-        )
+        val domainEvent = orderAssignedEvent()
 
         // When
         val actual = sut.serialize(domainEvent)
@@ -31,9 +27,7 @@ class EventSerializerTest : StringSpec({
 
     "serializes order completed domain event into string" {
         // Given
-        val domainEvent = OrderCompletedEvent(
-            orderId = UUID.randomUUID()
-        )
+        val domainEvent = orderCompletedEvent()
 
         // When
         val actual = sut.serialize(domainEvent)
@@ -47,10 +41,7 @@ class EventSerializerTest : StringSpec({
 
     "serializes basket confirmed integration event into string" {
         // Given
-        val event = BasketConfirmedEvent(
-            basketId = UUID.randomUUID(),
-            street = "country,city,street,building,zip",
-        )
+        val event = basketConfirmedIntegrationDomainEvent(street = "country,city,street,building,zip")
 
         // When
         val actual = sut.serialize(event)

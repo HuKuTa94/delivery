@@ -17,6 +17,7 @@ class OrderKafkaProducer(
         orderAssignedEvent: OrderAssignedEvent
     ) {
         publishToTopicOrderStatusChanged(
+            eventId = orderAssignedEvent.eventId,
             orderId = orderAssignedEvent.orderId,
             orderStatus =
                 github.com.hukuta94.delivery.core.domain.aggregate.order.OrderStatus.ASSIGNED.toKafkaOrderStatus()
@@ -27,14 +28,20 @@ class OrderKafkaProducer(
         orderCompletedEvent: OrderCompletedEvent
     ) {
         publishToTopicOrderStatusChanged(
+            eventId = orderCompletedEvent.eventId,
             orderId = orderCompletedEvent.orderId,
             orderStatus =
                 github.com.hukuta94.delivery.core.domain.aggregate.order.OrderStatus.COMPLETED.toKafkaOrderStatus()
         )
     }
 
-    private fun publishToTopicOrderStatusChanged(orderId: UUID, orderStatus: OrderStatus) {
+    private fun publishToTopicOrderStatusChanged(
+        eventId: UUID,
+        orderId: UUID,
+        orderStatus: OrderStatus,
+    ) {
         val integrationEvent = OrderStatusChangedIntegrationEvent.newBuilder()
+            .setEventId(eventId.toString())
             .setOrderId(orderId.toString())
             .setOrderStatus(orderStatus)
             .build()
@@ -44,6 +51,7 @@ class OrderKafkaProducer(
             orderId,
             integrationEvent.toByteArray() // TODO Отправлять в формате JSON
         )
+        message.headers().add(EVENT_ID_HEADER, eventId.toString().toByteArray())
 
         try {
             kafkaTemplate.send(message).get()
@@ -76,6 +84,7 @@ class OrderKafkaProducer(
 
     companion object {
         private const val TOPIC_ORDER_STATUS_CHANGED = "order.status.changed"
+        private const val EVENT_ID_HEADER = "eventId"
 
         private val LOG = LoggerFactory.getLogger(OrderKafkaProducer::class.java)
     }

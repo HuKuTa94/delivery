@@ -1,10 +1,9 @@
 package github.com.hukuta94.delivery.core.application.event
 
-import github.com.hukuta94.delivery.core.domain.aggregate.order.OrderAssignedEvent
-import github.com.hukuta94.delivery.core.domain.aggregate.order.OrderCompletedEvent
+import github.com.hukuta94.delivery.core.domain.aggregate.order.orderAssignedEvent
+import github.com.hukuta94.delivery.core.domain.aggregate.order.orderCompletedEvent
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
-import java.util.*
 
 class EventDeserializerTest : StringSpec({
 
@@ -12,10 +11,7 @@ class EventDeserializerTest : StringSpec({
 
     "deserializes order assigned domain event from string" {
         // Given
-        val domainEvent = OrderAssignedEvent(
-            orderId = UUID.randomUUID(),
-            courierId = UUID.randomUUID(),
-        )
+        val domainEvent = orderAssignedEvent()
         val serializedDomainEvent = """
             {
                 "eventId":"${domainEvent.eventId}",
@@ -36,9 +32,7 @@ class EventDeserializerTest : StringSpec({
 
     "deserializes order completed domain event from string" {
         // Given
-        val domainEvent = OrderCompletedEvent(
-            orderId = UUID.randomUUID(),
-        )
+        val domainEvent = orderCompletedEvent()
         val serializedDomainEvent = """
             {
                 "orderId":"${domainEvent.orderId}",
@@ -58,10 +52,7 @@ class EventDeserializerTest : StringSpec({
 
     "deserializes basket confirmed integration event from string" {
         // Given
-        val event = BasketConfirmedEvent(
-            basketId = UUID.randomUUID(),
-            street = "country,city,street,building,zip",
-        )
+        val event = basketConfirmedIntegrationDomainEvent(street = "country,city,street,building,zip")
         val serializedEvent = """
             {
                 "eventId":"${event.eventId}",

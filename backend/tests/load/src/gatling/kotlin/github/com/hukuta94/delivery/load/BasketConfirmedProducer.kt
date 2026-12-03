@@ -9,8 +9,8 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Sends `basket.confirmed` events of new baskets, keyed by the basket id, without waiting for the broker,
- * and counts how the broker answered them.
+ * Sends `basket.confirmed` events of new baskets, keyed by the basket id, with a new event id in the contract and in
+ * the `eventId` header, without waiting for the broker, and counts how the broker answered them.
  */
 class BasketConfirmedProducer(bootstrapServers: String) : AutoCloseable {
     private val producer = KafkaProducer(
@@ -34,7 +34,17 @@ class BasketConfirmedProducer(bootstrapServers: String) : AutoCloseable {
 
     fun send() {
         val basketId = UUID.randomUUID().toString()
-        producer.send(ProducerRecord(TOPIC, basketId, event(basketId))) { _, exception ->
+        val eventId = UUID.randomUUID().toString()
+        val record = ProducerRecord(
+            TOPIC,
+            basketId,
+            event(
+                eventId = eventId,
+                basketId = basketId,
+            ),
+        )
+        record.headers().add(EVENT_ID_HEADER, eventId.toByteArray())
+        producer.send(record) { _, exception ->
             if (exception == null) {
                 acknowledged.incrementAndGet()
             } else {
@@ -61,10 +71,14 @@ class BasketConfirmedProducer(bootstrapServers: String) : AutoCloseable {
     }
 
     // Protobuf JSON of the BasketConfirmedIntegrationEvent contract: its fields are PascalCase, so are their JSON names
-    private fun event(basketId: String) = """{"BasketId":"$basketId","Address":{"Street":"$STREET"}}"""
+    private fun event(
+        eventId: String,
+        basketId: String,
+    ) = """{"EventId":"$eventId","BasketId":"$basketId","Address":{"Street":"$STREET"}}"""
 
     private companion object {
         const val TOPIC = "basket.confirmed"
+        const val EVENT_ID_HEADER = "eventId"
         const val STREET = "Load test street"
         const val MAX_BLOCK_MS = 10_000
     }

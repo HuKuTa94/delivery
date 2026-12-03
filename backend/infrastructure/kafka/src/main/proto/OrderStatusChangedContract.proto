@@ -15,4 +15,5 @@ enum OrderStatus {
 message OrderStatusChangedIntegrationEvent {
   string orderId = 1;
   OrderStatus orderStatus = 2;
+  string eventId = 3;
 }

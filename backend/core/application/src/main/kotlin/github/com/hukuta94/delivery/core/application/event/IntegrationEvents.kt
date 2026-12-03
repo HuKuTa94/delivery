@@ -10,6 +10,7 @@ import github.com.hukuta94.delivery.core.domain.DomainEvent
 import java.util.UUID
 
 data class BasketConfirmedEvent(
+    override val eventId: UUID,
     val basketId: UUID,
     val street: String,
 ) : DomainEvent()

@@ -24,14 +24,25 @@ class Order internal constructor(
 
         status = OrderStatus.ASSIGNED
         courierId = courier.id
-        raiseDomainEvent(OrderAssignedEvent(id, courier.id))
+        raiseDomainEvent(
+            OrderAssignedEvent(
+                eventId = UUID.randomUUID(),
+                orderId = id,
+                courierId = courier.id,
+            )
+        )
     }
 
     // TODO add Either as return type
     fun complete() {
         if (status == OrderStatus.ASSIGNED) {
             status = OrderStatus.COMPLETED
-            raiseDomainEvent(OrderCompletedEvent(id))
+            raiseDomainEvent(
+                OrderCompletedEvent(
+                    eventId = UUID.randomUUID(),
+                    orderId = id,
+                )
+            )
         }
     }
 

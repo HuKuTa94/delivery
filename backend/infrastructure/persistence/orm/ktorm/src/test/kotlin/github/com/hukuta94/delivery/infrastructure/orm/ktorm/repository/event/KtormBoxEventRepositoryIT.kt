@@ -2,20 +2,19 @@ package github.com.hukuta94.delivery.infrastructure.orm.ktorm.repository.event
 
 import github.com.hukuta94.delivery.core.application.event.EventSerializer
 import github.com.hukuta94.delivery.core.application.event.inoutbox.BoxEventMessageStatus
-import github.com.hukuta94.delivery.core.domain.aggregate.order.OrderCompletedEvent
+import github.com.hukuta94.delivery.core.domain.aggregate.order.orderCompletedEvent
 import github.com.hukuta94.delivery.infrastructure.orm.ktorm.integration.KtormIntegrationSpec
 import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.result.shouldBeSuccess
 import io.kotest.matchers.shouldBe
-import java.util.UUID
 
 internal class KtormBoxEventRepositoryIT : KtormIntegrationSpec() {
     init {
         "findMessagesInStatuses respects batchSize and the status filter" {
             val repository = KtormOutboxEventRepository(database, EventSerializer())
             repeat(5) {
-                repository.saveDomainEvents(listOf(OrderCompletedEvent(orderId = UUID.randomUUID())))
+                repository.saveDomainEvents(listOf(orderCompletedEvent()))
             }
 
             val found = repository.findMessagesInStatuses(
@@ -29,7 +28,7 @@ internal class KtormBoxEventRepositoryIT : KtormIntegrationSpec() {
 
         "findMessagesInStatuses returns empty when no message matches the status" {
             val repository = KtormOutboxEventRepository(database, EventSerializer())
-            repository.saveDomainEvents(listOf(OrderCompletedEvent(orderId = UUID.randomUUID())))
+            repository.saveDomainEvents(listOf(orderCompletedEvent()))
 
             val found = repository.findMessagesInStatuses(
                 statuses = setOf(BoxEventMessageStatus.SUCCESS),
@@ -65,7 +64,7 @@ internal class KtormBoxEventRepositoryIT : KtormIntegrationSpec() {
                 database = database,
                 eventSerializer = EventSerializer(),
             )
-            repository.saveDomainEvents(listOf(OrderCompletedEvent(orderId = UUID.randomUUID())))
+            repository.saveDomainEvents(listOf(orderCompletedEvent()))
 
             // When
             val outcome = runCatching { repository.saveAll(emptyList()) }

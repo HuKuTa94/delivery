@@ -6,7 +6,7 @@ import github.com.hukuta94.delivery.core.application.event.EventSerializer
 import github.com.hukuta94.delivery.core.application.event.handler.OrderCompletedEventHandler
 import github.com.hukuta94.delivery.core.application.event.inoutbox.BoxEventMessageStatus
 import github.com.hukuta94.delivery.core.application.port.BusProducerPort
-import github.com.hukuta94.delivery.core.domain.aggregate.order.OrderCompletedEvent
+import github.com.hukuta94.delivery.core.domain.aggregate.order.orderCompletedEvent
 import github.com.hukuta94.delivery.infrastructure.orm.commons.OutboxEventMessageRelayJob
 import github.com.hukuta94.delivery.infrastructure.orm.spring.integration.SpringJpaIntegrationSpec
 import github.com.hukuta94.delivery.infrastructure.orm.spring.repository.event.SpringJpaOutboxEventRepository
@@ -20,7 +20,6 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
-import java.util.UUID
 
 internal class OutboxEventMessageRelayJobIT : SpringJpaIntegrationSpec() {
     init {
@@ -44,13 +43,13 @@ internal class OutboxEventMessageRelayJobIT : SpringJpaIntegrationSpec() {
         )
 
         "drains, publishes and marks messages SUCCESS against the real database" {
-            val orderId = UUID.randomUUID()
-            outbox.saveDomainEvents(listOf(OrderCompletedEvent(orderId = orderId)))
+            val event = orderCompletedEvent()
+            outbox.saveDomainEvents(listOf(event))
             val busProducer: BusProducerPort = mock()
 
             relayJob(busProducer).pullMessagesFromOutbox()
 
-            verify(busProducer).publishOrderCompletedDomainEvent(OrderCompletedEvent(orderId = orderId))
+            verify(busProducer).publishOrderCompletedDomainEvent(event)
             assertSoftly {
                 transaction.messagesInStatus(outbox, BoxEventMessageStatus.TO_BE_PROCESSED).shouldBeEmpty()
                 transaction.messagesInStatus(outbox, BoxEventMessageStatus.SUCCESS).shouldHaveSize(1)
@@ -58,7 +57,7 @@ internal class OutboxEventMessageRelayJobIT : SpringJpaIntegrationSpec() {
         }
 
         "marks a message DELIVERY_ERROR when publication fails (kept for retry)" {
-            outbox.saveDomainEvents(listOf(OrderCompletedEvent(orderId = UUID.randomUUID())))
+            outbox.saveDomainEvents(listOf(orderCompletedEvent()))
             val busProducer = mock<BusProducerPort>()
             whenever(busProducer.publishOrderCompletedDomainEvent(any()))
                 .thenThrow(IllegalStateException("publication failed"))

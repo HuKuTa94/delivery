@@ -38,9 +38,11 @@ class FakeEventHandler<EVENT : DomainEvent>(
 }
 
 fun basketConfirmedIntegrationDomainEvent(
+    eventId: UUID = UUID.randomUUID(),
     basketId: UUID = UUID.randomUUID(),
     street: String = "Default street",
 ) = BasketConfirmedEvent(
+    eventId = eventId,
     basketId = basketId,
     street = street,
 )

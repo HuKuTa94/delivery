@@ -11,7 +11,7 @@ import java.util.UUID
 
 /**
  * Sends `basket.confirmed` events as protobuf JSON of the `BasketConfirmedIntegrationEvent` contract,
- * keyed by the basket id.
+ * keyed by the basket id, with a new event id in the contract and in the `eventId` header.
  */
 class BasketConfirmedProducer(bootstrapServers: String) : AutoCloseable {
     private val producer = KafkaProducer(
@@ -28,7 +28,9 @@ class BasketConfirmedProducer(bootstrapServers: String) : AutoCloseable {
      * Returns once the broker has acknowledged the event.
      */
     fun send(basketId: UUID) {
+        val eventId = UUID.randomUUID().toString()
         val event = basketConfirmedIntegrationEvent {
+            this.eventId = eventId
             this.basketId = basketId.toString()
             address = address {
                 street = STREET
@@ -39,6 +41,7 @@ class BasketConfirmedProducer(bootstrapServers: String) : AutoCloseable {
             basketId.toString(),
             JSON_PRINTER.print(event),
         )
+        record.headers().add(EVENT_ID_HEADER, eventId.toByteArray())
         producer.send(record).get()
     }
 
@@ -48,6 +51,7 @@ class BasketConfirmedProducer(bootstrapServers: String) : AutoCloseable {
 
     companion object {
         private const val TOPIC = "basket.confirmed"
+        private const val EVENT_ID_HEADER = "eventId"
         private const val STREET = "End-to-end street"
         private const val MAX_BLOCK_MS = 10_000
         private val JSON_PRINTER = JsonFormat.printer()

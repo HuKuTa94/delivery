@@ -2,13 +2,12 @@ package github.com.hukuta94.delivery.infrastructure.orm.spring.repository.event
 
 import github.com.hukuta94.delivery.core.application.event.EventSerializer
 import github.com.hukuta94.delivery.core.application.event.inoutbox.BoxEventMessageStatus
-import github.com.hukuta94.delivery.core.domain.aggregate.order.OrderCompletedEvent
+import github.com.hukuta94.delivery.core.domain.aggregate.order.orderCompletedEvent
 import github.com.hukuta94.delivery.infrastructure.orm.spring.inoutbox.messagesInStatus
 import github.com.hukuta94.delivery.infrastructure.orm.spring.integration.SpringJpaIntegrationSpec
 import io.kotest.matchers.shouldBe
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
-import java.util.UUID
 
 internal class SpringJpaOutboxRepositoryIT : SpringJpaIntegrationSpec() {
     init {
@@ -21,7 +20,7 @@ internal class SpringJpaOutboxRepositoryIT : SpringJpaIntegrationSpec() {
 
         "findMessagesInStatuses (FOR UPDATE SKIP LOCKED) respects batchSize and status filter" {
             repeat(5) {
-                adapter.saveDomainEvents(listOf(OrderCompletedEvent(orderId = UUID.randomUUID())))
+                adapter.saveDomainEvents(listOf(orderCompletedEvent()))
             }
 
             val found = transaction.messagesInStatus(adapter, BoxEventMessageStatus.TO_BE_PROCESSED, batchSize = 3)
